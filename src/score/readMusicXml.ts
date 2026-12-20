@@ -373,6 +373,8 @@ function readPart(part: Element) {
   const meters: Meter[] = [];
   /** Grace notes waiting for the next note in their voice. */
   const waiting = new Map<string, Grace[]>();
+  /** Grace notes take no time, so they are counted apart from the notes: a file could hold nothing else. */
+  let graceNotes = 0;
   let loudness: Loudness | undefined;
   /** Marks written before a note, as words or as a sign for how loud, that belong on the next note. */
   let coming: Mark[] = [];
@@ -488,6 +490,7 @@ function readPart(part: Element) {
           const midi = midiOf(child.querySelector(':scope > pitch'));
           const grace = child.querySelector(':scope > grace');
           if (grace) {
+            if (++graceNotes > MOST_NOTES) throw unreadable('too many notes');
             // Played before the next note in the same voice, taking no written time.
             if (midi !== undefined)
               // A song keeps at most eight before one note: the last eight of a longer run.
