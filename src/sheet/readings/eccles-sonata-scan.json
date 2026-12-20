@@ -1,0 +1,202 @@
+{
+  "clues": {
+    "measures": 153,
+    "lineStarts": [
+      { "measure": 0 },
+      { "measure": 3 },
+      { "measure": 6 },
+      { "measure": 10 },
+      { "measure": 13 },
+      { "measure": 16 },
+      { "measure": 21 },
+      { "measure": 26 },
+      { "measure": 30 },
+      { "measure": 34 },
+      { "measure": 39 },
+      { "measure": 48 },
+      { "measure": 52 },
+      { "measure": 56 },
+      { "measure": 61 },
+      { "measure": 66 },
+      { "measure": 71 },
+      { "measure": 76 },
+      { "measure": 82 },
+      { "measure": 88 },
+      { "measure": 93 },
+      { "measure": 99 },
+      { "measure": 111 },
+      { "measure": 117 },
+      { "measure": 123 },
+      { "measure": 129 },
+      { "measure": 135 },
+      { "measure": 141 },
+      { "measure": 147 }
+    ],
+    "endings": { "15": "double", "60": "double", "87": "double", "152": "double" },
+    "keyChanges": [
+      { "measure": 0, "key": { "tonic": 10, "minor": false, "fifths": -2, "scale": [10, 0, 2, 3, 5, 7, 9] } }
+    ],
+    "timeChanges": [16, 61, 88],
+    "tempoChanges": [],
+    "numberRestarts": []
+  },
+  "layout": [
+    {
+      "file": 1,
+      "page": 1,
+      "lines": [
+        { "measure": 0, "top": 0.1316, "bottom": 0.1569, "left": 0.1146, "right": 0.9531 },
+        { "measure": 3, "top": 0.2026, "bottom": 0.2289, "left": 0.0417, "right": 0.9531 },
+        { "measure": 6, "top": 0.275, "bottom": 0.2994, "left": 0.0417, "right": 0.9531 },
+        { "measure": 10, "top": 0.3469, "bottom": 0.3713, "left": 0.0417, "right": 0.9531 },
+        { "measure": 13, "top": 0.419, "bottom": 0.4441, "left": 0.0417, "right": 0.9531 },
+        { "measure": 16, "top": 0.534, "bottom": 0.5584, "left": 0.1146, "right": 0.9531 },
+        { "measure": 21, "top": 0.6056, "bottom": 0.6309, "left": 0.0417, "right": 0.9531 },
+        { "measure": 26, "top": 0.6842, "bottom": 0.7089, "left": 0.0417, "right": 0.9531 },
+        { "measure": 30, "top": 0.7552, "bottom": 0.7807, "left": 0.0417, "right": 0.9531 },
+        { "measure": 34, "top": 0.8282, "bottom": 0.8524, "left": 0.0417, "right": 0.9531 },
+        { "measure": 39, "top": 0.8999, "bottom": 0.9244, "left": 0.0417, "right": 0.9531 }
+      ],
+      "text": [],
+      "strips": [
+        { "measure": 0, "top": 0, "bottom": 0.1316, "width": 1785, "height": 332 },
+        { "measure": 16, "top": 0.4441, "bottom": 0.534, "width": 1785, "height": 227 }
+      ]
+    },
+    {
+      "file": 1,
+      "page": 2,
+      "lines": [
+        { "measure": 43, "top": 0.0523, "bottom": 0.0768, "left": 0.0417, "right": 0.9531 },
+        { "measure": 48, "top": 0.1253, "bottom": 0.1494, "left": 0.0417, "right": 0.9531 },
+        { "measure": 52, "top": 0.197, "bottom": 0.2239, "left": 0.0417, "right": 0.9531 },
+        { "measure": 56, "top": 0.2715, "bottom": 0.297, "left": 0.0417, "right": 0.9531 },
+        { "measure": 61, "top": 0.389, "bottom": 0.4137, "left": 0.1146, "right": 0.9531 },
+        { "measure": 66, "top": 0.4618, "bottom": 0.4864, "left": 0.0417, "right": 0.9531 },
+        { "measure": 71, "top": 0.5356, "bottom": 0.5595, "left": 0.0417, "right": 0.9531 },
+        { "measure": 76, "top": 0.6073, "bottom": 0.6331, "left": 0.0417, "right": 0.9531 },
+        { "measure": 82, "top": 0.6815, "bottom": 0.7074, "left": 0.0417, "right": 0.9531 },
+        { "measure": 88, "top": 0.7948, "bottom": 0.8202, "left": 0.1146, "right": 0.9531 },
+        { "measure": 93, "top": 0.8676, "bottom": 0.8927, "left": 0.0417, "right": 0.9531 },
+        { "measure": 99, "top": 0.9413, "bottom": 0.9654, "left": 0.0417, "right": 0.9531 }
+      ],
+      "text": [],
+      "strips": [
+        { "measure": 43, "top": 0, "bottom": 0.0523, "width": 1785, "height": 132 },
+        { "measure": 61, "top": 0.297, "bottom": 0.389, "width": 1785, "height": 232 },
+        { "measure": 88, "top": 0.7074, "bottom": 0.7948, "width": 1785, "height": 221 }
+      ]
+    },
+    {
+      "file": 1,
+      "page": 3,
+      "lines": [
+        { "measure": 105, "top": 0.0463, "bottom": 0.0713, "left": 0.0417, "right": 0.9531 },
+        { "measure": 111, "top": 0.1194, "bottom": 0.1435, "left": 0.0417, "right": 0.9531 },
+        { "measure": 117, "top": 0.1917, "bottom": 0.2164, "left": 0.0417, "right": 0.9531 },
+        { "measure": 123, "top": 0.2656, "bottom": 0.29, "left": 0.0417, "right": 0.9531 },
+        { "measure": 129, "top": 0.3376, "bottom": 0.3634, "left": 0.0417, "right": 0.9531 },
+        { "measure": 135, "top": 0.4117, "bottom": 0.4364, "left": 0.0417, "right": 0.9531 },
+        { "measure": 141, "top": 0.4824, "bottom": 0.5089, "left": 0.0417, "right": 0.9531 },
+        { "measure": 147, "top": 0.557, "bottom": 0.5833, "left": 0.0417, "right": 0.9531 }
+      ],
+      "text": [],
+      "strips": [{ "measure": 105, "top": 0, "bottom": 0.0463, "width": 1785, "height": 117 }]
+    }
+  ],
+  "words": [
+    [
+      { "text": "Sonata", "left": 801, "top": 57, "width": 186, "height": 40, "confidence": 96 },
+      { "text": "arranged", "left": 610, "top": 120, "width": 176, "height": 35, "confidence": 96 },
+      { "text": "for", "left": 797, "top": 121, "width": 56, "height": 28, "confidence": 96 },
+      { "text": "violin", "left": 864, "top": 120, "width": 110, "height": 29, "confidence": 96 },
+      { "text": "and", "left": 986, "top": 120, "width": 72, "height": 29, "confidence": 96 },
+      { "text": "piano", "left": 1069, "top": 120, "width": 107, "height": 35, "confidence": 95 },
+      { "text": "Violin", "left": 834, "top": 172, "width": 116, "height": 29, "confidence": 96 },
+      { "text": "Henri", "left": 1320, "top": 176, "width": 87, "height": 24, "confidence": 96 },
+      { "text": "Eccles", "left": 1418, "top": 175, "width": 93, "height": 25, "confidence": 95 },
+      { "text": "(1670-1742)", "left": 1523, "top": 176, "width": 177, "height": 28, "confidence": 95 },
+      { "text": "Salmon/Crowell", "left": 1461, "top": 228, "width": 239, "height": 25, "confidence": 90 },
+      { "text": "Grave", "left": 86, "top": 260, "width": 91, "height": 26, "confidence": 96 },
+      { "text": "J", "left": 522, "top": 292, "width": 80, "height": 11, "confidence": 38 },
+      { "text": "BE", "left": 209, "top": 297, "width": 30, "height": 35, "confidence": 11 },
+      { "text": "EE", "left": 264, "top": 297, "width": 158, "height": 35, "confidence": 0 },
+      { "text": " ———", "left": 213, "top": 301, "width": 1487, "height": 31, "confidence": 0 }
+    ],
+    [
+      { "text": "v", "left": 101, "top": 0, "width": 24, "height": 19, "confidence": 47 },
+      { "text": "—_—", "left": 474, "top": 0, "width": 118, "height": 32, "confidence": 40 },
+      { "text": "ee", "left": 879, "top": 0, "width": 304, "height": 32, "confidence": 40 },
+      { "text": "Na", "left": 1302, "top": 1, "width": 37, "height": 48, "confidence": 18 },
+      { "text": "Courante", "left": 86, "top": 147, "width": 140, "height": 25, "confidence": 90 },
+      { "text": "—", "left": 1250, "top": 183, "width": 53, "height": 15, "confidence": 69 },
+      { "text": "A", "left": 236, "top": 201, "width": 58, "height": 26, "confidence": 61 },
+      { "text": "Be", "left": 467, "top": 180, "width": 192, "height": 47, "confidence": 0 },
+      { "text": "—", "left": 543, "top": 176, "width": 18, "height": 51, "confidence": 75 },
+      { "text": "TP", "left": 755, "top": 205, "width": 291, "height": 22, "confidence": 25 },
+      { "text": "SE", "left": 1211, "top": 197, "width": 56, "height": 30, "confidence": 14 },
+      { "text": "Sy", "left": 1289, "top": 197, "width": 168, "height": 30, "confidence": 42 }
+    ],
+    [
+      { "text": "2", "left": 86, "top": 43, "width": 16, "height": 24, "confidence": 96 },
+      { "text": "Violin", "left": 847, "top": 42, "width": 91, "height": 26, "confidence": 96 },
+      { "text": "moa", "left": 57, "top": 97, "width": 110, "height": 35, "confidence": 35 },
+      { "text": "dr", "left": 303, "top": 82, "width": 161, "height": 50, "confidence": 27 },
+      { "text": "CL", "left": 629, "top": 111, "width": 157, "height": 21, "confidence": 10 },
+      { "text": "ed", "left": 823, "top": 88, "width": 180, "height": 44, "confidence": 59 },
+      { "text": "oo", "left": 1189, "top": 62, "width": 113, "height": 70, "confidence": 0 },
+      { "text": "_", "left": 1602, "top": 119, "width": 38, "height": 13, "confidence": 0 }
+    ],
+    [
+      { "text": "<", "left": 101, "top": 0, "width": 24, "height": 18, "confidence": 14 },
+      { "text": "pid", "left": 205, "top": 0, "width": 38, "height": 45, "confidence": 28 },
+      { "text": "a", "left": 340, "top": 0, "width": 110, "height": 26, "confidence": 2 },
+      { "text": "ka", "left": 583, "top": 0, "width": 14, "height": 10, "confidence": 33 },
+      { "text": "In—", "left": 705, "top": 0, "width": 69, "height": 17, "confidence": 47 },
+      { "text": "®", "left": 796, "top": 0, "width": 20, "height": 11, "confidence": 5 },
+      { "text": "TOO", "left": 868, "top": 0, "width": 133, "height": 26, "confidence": 0 },
+      { "text": "g", "left": 1049, "top": 0, "width": 24, "height": 33, "confidence": 0 },
+      { "text": "z", "left": 1097, "top": 0, "width": 32, "height": 41, "confidence": 67 },
+      { "text": "Zz.", "left": 1332, "top": 0, "width": 43, "height": 45, "confidence": 52 },
+      { "text": "p=", "left": 1444, "top": 0, "width": 34, "height": 45, "confidence": 55 },
+      { "text": ")", "left": 1529, "top": 0, "width": 20, "height": 47, "confidence": 0 },
+      { "text": "—_—", "left": 709, "top": 31, "width": 123, "height": 35, "confidence": 52 },
+      { "text": "=", "left": 1102, "top": 42, "width": 87, "height": 21, "confidence": 35 },
+      { "text": "—", "left": 1364, "top": 40, "width": 87, "height": 10, "confidence": 53 },
+      { "text": "Adagio", "left": 85, "top": 149, "width": 105, "height": 32, "confidence": 96 },
+      { "text": "PO", "left": 236, "top": 206, "width": 58, "height": 26, "confidence": 17 },
+      { "text": "a.", "left": 956, "top": 218, "width": 43, "height": 14, "confidence": 0 },
+      { "text": "PP", "left": 1143, "top": 217, "width": 35, "height": 15, "confidence": 11 },
+      { "text": "er", "left": 1398, "top": 202, "width": 98, "height": 30, "confidence": 18 },
+      { "text": "SA", "left": 1599, "top": 206, "width": 74, "height": 26, "confidence": 18 }
+    ],
+    [
+      { "text": "I", "left": 101, "top": 0, "width": 24, "height": 18, "confidence": 16 },
+      { "text": "CoN", "left": 901, "top": 0, "width": 352, "height": 42, "confidence": 28 },
+      { "text": "Vivace", "left": 85, "top": 150, "width": 101, "height": 24, "confidence": 96 },
+      { "text": "A", "left": 236, "top": 195, "width": 19, "height": 26, "confidence": 61 },
+      { "text": "1", "left": 291, "top": 201, "width": 11, "height": 20, "confidence": 70 },
+      { "text": "V", "left": 373, "top": 185, "width": 20, "height": 32, "confidence": 53 },
+      { "text": "[——", "left": 654, "top": 189, "width": 173, "height": 32, "confidence": 0 },
+      { "text": "o>", "left": 900, "top": 189, "width": 63, "height": 32, "confidence": 37 },
+      { "text": "eo", "left": 981, "top": 189, "width": 25, "height": 32, "confidence": 48 },
+      { "text": "0", "left": 1024, "top": 205, "width": 17, "height": 16, "confidence": 65 },
+      { "text": "0P", "left": 1069, "top": 198, "width": 54, "height": 23, "confidence": 14 },
+      { "text": "LL", "left": 1153, "top": 189, "width": 31, "height": 32, "confidence": 31 },
+      { "text": "®", "left": 1218, "top": 193, "width": 18, "height": 28, "confidence": 66 },
+      { "text": "1", "left": 1272, "top": 206, "width": 27, "height": 15, "confidence": 8 },
+      { "text": "seeps", "left": 1392, "top": 180, "width": 292, "height": 41, "confidence": 1 }
+    ],
+    [
+      { "text": "Violin", "left": 847, "top": 42, "width": 91, "height": 26, "confidence": 96 },
+      { "text": "3", "left": 1684, "top": 43, "width": 15, "height": 24, "confidence": 96 },
+      { "text": "18", "left": 59, "top": 82, "width": 25, "height": 19, "confidence": 96 },
+      { "text": "A", "left": 110, "top": 90, "width": 14, "height": 27, "confidence": 53 },
+      { "text": "1", "left": 163, "top": 96, "width": 4, "height": 21, "confidence": 43 },
+      { "text": "o", "left": 623, "top": 93, "width": 18, "height": 24, "confidence": 8 },
+      { "text": "PY", "left": 841, "top": 78, "width": 23, "height": 39, "confidence": 26 },
+      { "text": ".", "left": 927, "top": 86, "width": 20, "height": 31, "confidence": 12 },
+      { "text": "o", "left": 970, "top": 93, "width": 18, "height": 24, "confidence": 11 }
+    ]
+  ]
+}

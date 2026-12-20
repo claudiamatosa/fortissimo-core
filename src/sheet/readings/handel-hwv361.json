@@ -1,0 +1,218 @@
+{
+  "clues": {
+    "measures": 116,
+    "lineStarts": [
+      { "measure": 0 },
+      { "measure": 3 },
+      { "measure": 6 },
+      { "measure": 9 },
+      { "measure": 12 },
+      { "measure": 15 },
+      { "measure": 18 },
+      { "measure": 22 },
+      { "measure": 27 },
+      { "measure": 31 },
+      { "measure": 35 },
+      { "measure": 39 },
+      { "measure": 42 },
+      { "measure": 45 },
+      { "measure": 48 },
+      { "measure": 51 },
+      { "measure": 54 },
+      { "measure": 58 },
+      { "measure": 61 },
+      { "measure": 65 },
+      { "measure": 70 },
+      { "measure": 74 },
+      { "measure": 76 },
+      { "measure": 79 },
+      { "measure": 82 },
+      { "measure": 85 },
+      { "measure": 89 },
+      { "measure": 92 },
+      { "measure": 95 },
+      { "measure": 98 },
+      { "measure": 101 },
+      { "measure": 104 },
+      { "measure": 107 },
+      { "measure": 110 },
+      { "measure": 113 }
+    ],
+    "endings": { "21": "double", "73": "double", "78": "double", "115": "double" },
+    "keyChanges": [
+      { "measure": 0, "key": { "tonic": 9, "minor": false, "fifths": 3, "scale": [9, 11, 1, 2, 4, 6, 8] } }
+    ],
+    "timeChanges": [79],
+    "tempoChanges": [],
+    "numberRestarts": []
+  },
+  "layout": [
+    {
+      "file": 1,
+      "page": 1,
+      "lines": [
+        { "measure": 0, "top": 0.1544, "bottom": 0.1791, "left": 0.1354, "right": 0.9271 },
+        { "measure": 3, "top": 0.233, "bottom": 0.2572, "left": 0.0781, "right": 0.9271 },
+        { "measure": 6, "top": 0.3119, "bottom": 0.3358, "left": 0.0781, "right": 0.9271 },
+        { "measure": 9, "top": 0.3901, "bottom": 0.4155, "left": 0.0781, "right": 0.9271 },
+        { "measure": 12, "top": 0.4692, "bottom": 0.4952, "left": 0.0781, "right": 0.9271 },
+        { "measure": 15, "top": 0.5473, "bottom": 0.5729, "left": 0.0781, "right": 0.9271 },
+        { "measure": 18, "top": 0.629, "bottom": 0.6535, "left": 0.0781, "right": 0.9271 },
+        { "measure": 22, "top": 0.7232, "bottom": 0.7478, "left": 0.1042, "right": 0.9271 },
+        { "measure": 27, "top": 0.8019, "bottom": 0.8275, "left": 0.0781, "right": 0.9271 },
+        { "measure": 31, "top": 0.8792, "bottom": 0.9063, "left": 0.0781, "right": 0.9271 }
+      ],
+      "text": [
+        {
+          "text": "Georg Friedrich Händel (1685-1759)",
+          "left": 0.6226,
+          "top": 0.085,
+          "width": 0.3083,
+          "height": 0.013
+        },
+        { "text": "in A major", "left": 0.4488, "top": 0.0627, "width": 0.1125, "height": 0.0146 },
+        {
+          "text": "Sonata for Violin and Piano HWV 361",
+          "left": 0.2243,
+          "top": 0.0359,
+          "width": 0.565,
+          "height": 0.0207
+        },
+        { "text": "Andante", "left": 0.1465, "top": 0.11, "width": 0.0911, "height": 0.0146 },
+        { "text": "Violin", "left": 0.0821, "top": 0.1581, "width": 0.0512, "height": 0.013 },
+        { "text": "4", "left": 0.0733, "top": 0.2167, "width": 0.0081, "height": 0.0103 },
+        { "text": "7", "left": 0.0736, "top": 0.295, "width": 0.0081, "height": 0.0103 },
+        { "text": "10", "left": 0.0653, "top": 0.3745, "width": 0.0163, "height": 0.0103 },
+        { "text": "13", "left": 0.0656, "top": 0.4533, "width": 0.0163, "height": 0.0103 },
+        { "text": "16", "left": 0.0653, "top": 0.532, "width": 0.0163, "height": 0.0103 },
+        { "text": "Adagio", "left": 0.7461, "top": 0.5995, "width": 0.075, "height": 0.0146 },
+        { "text": "19", "left": 0.0656, "top": 0.6127, "width": 0.0163, "height": 0.0103 },
+        { "text": "Allegro", "left": 0.1131, "top": 0.6757, "width": 0.0781, "height": 0.0146 },
+        { "text": "6", "left": 0.0733, "top": 0.7854, "width": 0.0081, "height": 0.0103 },
+        { "text": "10", "left": 0.0653, "top": 0.8641, "width": 0.0163, "height": 0.0103 },
+        {
+          "text": "Creative Commons Attribution-ShareAlike 2.5",
+          "left": 0.3083,
+          "top": 0.9365,
+          "width": 0.3963,
+          "height": 0.013
+        }
+      ]
+    },
+    {
+      "file": 1,
+      "page": 2,
+      "lines": [
+        { "measure": 35, "top": 0.0874, "bottom": 0.1113, "left": 0.0781, "right": 0.9271 },
+        { "measure": 39, "top": 0.1687, "bottom": 0.193, "left": 0.0781, "right": 0.9271 },
+        { "measure": 42, "top": 0.2505, "bottom": 0.2746, "left": 0.0781, "right": 0.9271 },
+        { "measure": 45, "top": 0.332, "bottom": 0.3561, "left": 0.0781, "right": 0.9271 },
+        { "measure": 48, "top": 0.4138, "bottom": 0.4376, "left": 0.0781, "right": 0.9271 },
+        { "measure": 51, "top": 0.4952, "bottom": 0.5193, "left": 0.0781, "right": 0.9271 },
+        { "measure": 54, "top": 0.5767, "bottom": 0.6011, "left": 0.0781, "right": 0.9271 },
+        { "measure": 58, "top": 0.6582, "bottom": 0.6825, "left": 0.0781, "right": 0.9271 },
+        { "measure": 61, "top": 0.74, "bottom": 0.7641, "left": 0.0781, "right": 0.9271 },
+        { "measure": 65, "top": 0.8266, "bottom": 0.852, "left": 0.0781, "right": 0.9271 },
+        { "measure": 70, "top": 0.9081, "bottom": 0.9328, "left": 0.0781, "right": 0.9271 }
+      ],
+      "text": [
+        { "text": "3", "left": 0.9199, "top": 0.0373, "width": 0.0102, "height": 0.013 },
+        { "text": "14", "left": 0.0653, "top": 0.0707, "width": 0.0163, "height": 0.0103 },
+        { "text": "18", "left": 0.0656, "top": 0.1523, "width": 0.0163, "height": 0.0103 },
+        { "text": "21", "left": 0.0656, "top": 0.2339, "width": 0.0163, "height": 0.0103 },
+        { "text": "24", "left": 0.0653, "top": 0.3155, "width": 0.0163, "height": 0.0103 },
+        { "text": "27", "left": 0.0656, "top": 0.3966, "width": 0.0163, "height": 0.0103 },
+        { "text": "30", "left": 0.0653, "top": 0.4786, "width": 0.0163, "height": 0.0103 },
+        { "text": "33", "left": 0.0656, "top": 0.5602, "width": 0.0163, "height": 0.0103 },
+        { "text": "37", "left": 0.0656, "top": 0.6413, "width": 0.0163, "height": 0.0103 },
+        { "text": "40", "left": 0.0653, "top": 0.7233, "width": 0.0163, "height": 0.0103 },
+        { "text": "44", "left": 0.0653, "top": 0.8099, "width": 0.0163, "height": 0.0103 },
+        { "text": "49", "left": 0.0656, "top": 0.8914, "width": 0.0163, "height": 0.0103 }
+      ]
+    },
+    {
+      "file": 1,
+      "page": 3,
+      "lines": [
+        { "measure": 74, "top": 0.1131, "bottom": 0.1384, "left": 0.1042, "right": 0.9271 },
+        { "measure": 76, "top": 0.2107, "bottom": 0.2362, "left": 0.0781, "right": 0.9271 },
+        { "measure": 79, "top": 0.3176, "bottom": 0.3421, "left": 0.1042, "right": 0.9271 },
+        { "measure": 82, "top": 0.4137, "bottom": 0.4386, "left": 0.0781, "right": 0.9271 },
+        { "measure": 85, "top": 0.5109, "bottom": 0.5354, "left": 0.0781, "right": 0.9271 },
+        { "measure": 89, "top": 0.6073, "bottom": 0.6327, "left": 0.0781, "right": 0.9271 },
+        { "measure": 92, "top": 0.7035, "bottom": 0.7284, "left": 0.0781, "right": 0.9271 },
+        { "measure": 95, "top": 0.7999, "bottom": 0.825, "left": 0.0781, "right": 0.9271 },
+        { "measure": 98, "top": 0.895, "bottom": 0.9217, "left": 0.0781, "right": 0.9271 }
+      ],
+      "text": [
+        { "text": "4", "left": 0.081, "top": 0.0373, "width": 0.0102, "height": 0.013 },
+        { "text": "Adagio", "left": 0.1131, "top": 0.0699, "width": 0.075, "height": 0.0146 },
+        { "text": "3", "left": 0.0736, "top": 0.1942, "width": 0.0081, "height": 0.0103 },
+        { "text": "Allegro", "left": 0.1137, "top": 0.2736, "width": 0.0781, "height": 0.0146 },
+        { "text": "8", "left": 0.1914, "top": 0.3183, "width": 0.0123, "height": 0.0237 },
+        { "text": "12", "left": 0.1862, "top": 0.3062, "width": 0.0229, "height": 0.0237 },
+        { "text": "4", "left": 0.0733, "top": 0.3979, "width": 0.0081, "height": 0.0103 },
+        { "text": "7", "left": 0.0736, "top": 0.4939, "width": 0.0081, "height": 0.0103 },
+        { "text": "11", "left": 0.0656, "top": 0.5907, "width": 0.0163, "height": 0.0103 },
+        { "text": "14", "left": 0.0653, "top": 0.6871, "width": 0.0163, "height": 0.0103 },
+        { "text": "17", "left": 0.0656, "top": 0.7831, "width": 0.0163, "height": 0.0103 },
+        { "text": "20", "left": 0.0653, "top": 0.8799, "width": 0.0163, "height": 0.0103 }
+      ]
+    },
+    {
+      "file": 1,
+      "page": 4,
+      "lines": [
+        { "measure": 101, "top": 0.1036, "bottom": 0.128, "left": 0.0781, "right": 0.9271 },
+        { "measure": 104, "top": 0.1993, "bottom": 0.2253, "left": 0.0781, "right": 0.9271 },
+        { "measure": 107, "top": 0.2946, "bottom": 0.3209, "left": 0.0781, "right": 0.9271 },
+        { "measure": 110, "top": 0.3924, "bottom": 0.4166, "left": 0.0781, "right": 0.9271 },
+        { "measure": 113, "top": 0.4897, "bottom": 0.5136, "left": 0.0781, "right": 0.9271 }
+      ],
+      "text": [
+        { "text": "5", "left": 0.9199, "top": 0.0373, "width": 0.0102, "height": 0.013 },
+        { "text": "23", "left": 0.0656, "top": 0.087, "width": 0.0163, "height": 0.0103 },
+        { "text": "26", "left": 0.0653, "top": 0.1833, "width": 0.0163, "height": 0.0103 },
+        { "text": "29", "left": 0.0656, "top": 0.2796, "width": 0.0163, "height": 0.0103 },
+        { "text": "32", "left": 0.0653, "top": 0.3759, "width": 0.0163, "height": 0.0103 },
+        { "text": "1.", "left": 0.4519, "top": 0.4566, "width": 0.0096, "height": 0.0149 },
+        { "text": "35", "left": 0.0656, "top": 0.4731, "width": 0.0163, "height": 0.0103 },
+        { "text": "2.", "left": 0.7119, "top": 0.4566, "width": 0.0102, "height": 0.0149 },
+        {
+          "text": "Licensed under the Creative Commons Attribution-ShareAlike 2.5 License, for details see: http://creativecommons.org/licenses/by-sa/2.5",
+          "left": 0.1284,
+          "top": 0.9291,
+          "width": 0.7512,
+          "height": 0.0082
+        },
+        { "text": "Typeset using", "left": 0.1415, "top": 0.911, "width": 0.0953, "height": 0.0103 },
+        { "text": "www.", "left": 0.2419, "top": 0.914, "width": 0.027, "height": 0.0073 },
+        { "text": "LilyPond", "left": 0.2699, "top": 0.911, "width": 0.0612, "height": 0.0103 },
+        { "text": ".org", "left": 0.3324, "top": 0.914, "width": 0.0182, "height": 0.0073 },
+        { "text": "by Felix Hammer.", "left": 0.3557, "top": 0.911, "width": 0.1242, "height": 0.0103 },
+        { "text": "Copyright © 2005.", "left": 0.4933, "top": 0.911, "width": 0.1249, "height": 0.0103 },
+        {
+          "text": "Reference: Mutopia-2006/01/20-652",
+          "left": 0.6311,
+          "top": 0.911,
+          "width": 0.2394,
+          "height": 0.0103
+        },
+        { "text": "Sheet music from", "left": 0.1111, "top": 0.895, "width": 0.1197, "height": 0.0103 },
+        { "text": "www.", "left": 0.236, "top": 0.898, "width": 0.027, "height": 0.0073 },
+        { "text": "MutopiaProject", "left": 0.2639, "top": 0.895, "width": 0.1042, "height": 0.0103 },
+        { "text": ".org", "left": 0.37, "top": 0.898, "width": 0.0182, "height": 0.0073 },
+        { "text": "Free", "left": 0.4239, "top": 0.895, "width": 0.0292, "height": 0.0103 },
+        { "text": "to download, with the", "left": 0.4572, "top": 0.895, "width": 0.1476, "height": 0.0103 },
+        { "text": "freedom", "left": 0.6093, "top": 0.895, "width": 0.0536, "height": 0.0103 },
+        {
+          "text": "to distribute, modify and perform.",
+          "left": 0.6672,
+          "top": 0.895,
+          "width": 0.2315,
+          "height": 0.0103
+        }
+      ]
+    }
+  ]
+}

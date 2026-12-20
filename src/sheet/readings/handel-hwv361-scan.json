@@ -1,0 +1,219 @@
+{
+  "clues": {
+    "measures": 116,
+    "lineStarts": [
+      { "measure": 0 },
+      { "measure": 3 },
+      { "measure": 6 },
+      { "measure": 9 },
+      { "measure": 12 },
+      { "measure": 15 },
+      { "measure": 18 },
+      { "measure": 22 },
+      { "measure": 27 },
+      { "measure": 31 },
+      { "measure": 39 },
+      { "measure": 42 },
+      { "measure": 45 },
+      { "measure": 48 },
+      { "measure": 51 },
+      { "measure": 54 },
+      { "measure": 58 },
+      { "measure": 61 },
+      { "measure": 65 },
+      { "measure": 70 },
+      { "measure": 76 },
+      { "measure": 79 },
+      { "measure": 82 },
+      { "measure": 85 },
+      { "measure": 89 },
+      { "measure": 92 },
+      { "measure": 95 },
+      { "measure": 98 },
+      { "measure": 104 },
+      { "measure": 107 },
+      { "measure": 110 },
+      { "measure": 113 }
+    ],
+    "endings": { "21": "double", "73": "double", "78": "double", "115": "double" },
+    "keyChanges": [
+      { "measure": 0, "key": { "tonic": 9, "minor": false, "fifths": 3, "scale": [9, 11, 1, 2, 4, 6, 8] } }
+    ],
+    "timeChanges": [79],
+    "tempoChanges": [],
+    "numberRestarts": []
+  },
+  "layout": [
+    {
+      "file": 1,
+      "page": 1,
+      "lines": [
+        { "measure": 0, "top": 0.1546, "bottom": 0.1802, "left": 0.1354, "right": 0.9271 },
+        { "measure": 3, "top": 0.2328, "bottom": 0.2572, "left": 0.0781, "right": 0.9271 },
+        { "measure": 6, "top": 0.3119, "bottom": 0.3361, "left": 0.0781, "right": 0.9271 },
+        { "measure": 9, "top": 0.3901, "bottom": 0.4156, "left": 0.0781, "right": 0.9271 },
+        { "measure": 12, "top": 0.4678, "bottom": 0.4937, "left": 0.0781, "right": 0.9271 },
+        { "measure": 15, "top": 0.5484, "bottom": 0.5726, "left": 0.0781, "right": 0.9271 },
+        { "measure": 18, "top": 0.6292, "bottom": 0.6546, "left": 0.0781, "right": 0.9271 },
+        { "measure": 22, "top": 0.7219, "bottom": 0.7473, "left": 0.1042, "right": 0.9271 },
+        { "measure": 27, "top": 0.8018, "bottom": 0.8264, "left": 0.0781, "right": 0.9271 },
+        { "measure": 31, "top": 0.8805, "bottom": 0.9045, "left": 0.0781, "right": 0.9271 }
+      ],
+      "text": [],
+      "strips": [
+        { "measure": 0, "top": 0, "bottom": 0.1546, "width": 1785, "height": 390 },
+        { "measure": 22, "top": 0.6546, "bottom": 0.7219, "width": 1785, "height": 169 }
+      ]
+    },
+    {
+      "file": 1,
+      "page": 2,
+      "lines": [
+        { "measure": 35, "top": 0.0873, "bottom": 0.1113, "left": 0.0781, "right": 0.9271 },
+        { "measure": 39, "top": 0.1687, "bottom": 0.1927, "left": 0.0781, "right": 0.9271 },
+        { "measure": 42, "top": 0.2505, "bottom": 0.2757, "left": 0.0781, "right": 0.9271 },
+        { "measure": 45, "top": 0.332, "bottom": 0.3561, "left": 0.0781, "right": 0.9271 },
+        { "measure": 48, "top": 0.4137, "bottom": 0.4374, "left": 0.0781, "right": 0.9271 },
+        { "measure": 51, "top": 0.4952, "bottom": 0.5205, "left": 0.0781, "right": 0.9271 },
+        { "measure": 54, "top": 0.5767, "bottom": 0.6009, "left": 0.0781, "right": 0.9271 },
+        { "measure": 58, "top": 0.6583, "bottom": 0.6822, "left": 0.0781, "right": 0.9271 },
+        { "measure": 61, "top": 0.74, "bottom": 0.7643, "left": 0.0781, "right": 0.9271 },
+        { "measure": 65, "top": 0.8265, "bottom": 0.852, "left": 0.0781, "right": 0.9271 },
+        { "measure": 70, "top": 0.9075, "bottom": 0.9321, "left": 0.0781, "right": 0.9271 }
+      ],
+      "text": [],
+      "strips": [{ "measure": 35, "top": 0, "bottom": 0.0873, "width": 1785, "height": 221 }]
+    },
+    {
+      "file": 1,
+      "page": 3,
+      "lines": [
+        { "measure": 74, "top": 0.1124, "bottom": 0.1385, "left": 0.1042, "right": 0.9271 },
+        { "measure": 76, "top": 0.2104, "bottom": 0.2362, "left": 0.0781, "right": 0.9271 },
+        { "measure": 79, "top": 0.3176, "bottom": 0.3419, "left": 0.1042, "right": 0.9271 },
+        { "measure": 82, "top": 0.4131, "bottom": 0.4384, "left": 0.0781, "right": 0.9271 },
+        { "measure": 85, "top": 0.5109, "bottom": 0.5364, "left": 0.0781, "right": 0.9271 },
+        { "measure": 89, "top": 0.6073, "bottom": 0.6318, "left": 0.0781, "right": 0.9271 },
+        { "measure": 92, "top": 0.7037, "bottom": 0.7291, "left": 0.0781, "right": 0.9271 },
+        { "measure": 95, "top": 0.7998, "bottom": 0.825, "left": 0.0781, "right": 0.9271 },
+        { "measure": 98, "top": 0.895, "bottom": 0.9206, "left": 0.0781, "right": 0.9271 }
+      ],
+      "text": [],
+      "strips": [
+        { "measure": 74, "top": 0, "bottom": 0.1124, "width": 1785, "height": 284 },
+        { "measure": 79, "top": 0.2362, "bottom": 0.3176, "width": 1785, "height": 205 }
+      ]
+    },
+    {
+      "file": 1,
+      "page": 4,
+      "lines": [
+        { "measure": 101, "top": 0.1036, "bottom": 0.1282, "left": 0.0781, "right": 0.9271 },
+        { "measure": 104, "top": 0.1993, "bottom": 0.2254, "left": 0.0781, "right": 0.9271 },
+        { "measure": 107, "top": 0.296, "bottom": 0.3203, "left": 0.0781, "right": 0.9271 },
+        { "measure": 110, "top": 0.3923, "bottom": 0.4164, "left": 0.0781, "right": 0.9271 },
+        { "measure": 113, "top": 0.4894, "bottom": 0.5137, "left": 0.0781, "right": 0.9271 }
+      ],
+      "text": [],
+      "strips": [{ "measure": 101, "top": 0, "bottom": 0.1036, "width": 1785, "height": 262 }]
+    }
+  ],
+  "words": [
+    [
+      { "text": "Sonata", "left": 403, "top": 104, "width": 185, "height": 40, "confidence": 96 },
+      { "text": "for", "left": 604, "top": 104, "width": 79, "height": 40, "confidence": 96 },
+      { "text": "Violin", "left": 697, "top": 104, "width": 165, "height": 40, "confidence": 96 },
+      { "text": "and", "left": 879, "top": 104, "width": 100, "height": 40, "confidence": 95 },
+      { "text": "Piano", "left": 995, "top": 104, "width": 156, "height": 40, "confidence": 93 },
+      { "text": "HWV", "left": 1169, "top": 105, "width": 136, "height": 39, "confidence": 82 },
+      { "text": "361", "left": 1320, "top": 105, "width": 85, "height": 39, "confidence": 96 },
+      { "text": "in", "left": 802, "top": 167, "width": 38, "height": 28, "confidence": 96 },
+      { "text": "A", "left": 850, "top": 167, "width": 30, "height": 28, "confidence": 96 },
+      { "text": "major", "left": 890, "top": 167, "width": 112, "height": 35, "confidence": 96 },
+      { "text": "Georg", "left": 1112, "top": 223, "width": 90, "height": 32, "confidence": 96 },
+      { "text": "Friedrich", "left": 1212, "top": 223, "width": 140, "height": 25, "confidence": 93 },
+      { "text": "Hindel", "left": 1363, "top": 223, "width": 110, "height": 25, "confidence": 0 },
+      { "text": "(1685-1759)", "left": 1484, "top": 224, "width": 177, "height": 28, "confidence": 96 },
+      { "text": "Andante", "left": 257, "top": 283, "width": 166, "height": 43, "confidence": 96 },
+      { "text": "&", "left": 515, "top": 324, "width": 36, "height": 34, "confidence": 0 },
+      { "text": "+", "left": 1391, "top": 324, "width": 36, "height": 34, "confidence": 24 },
+      { "text": "A", "left": 274, "top": 360, "width": 19, "height": 30, "confidence": 80 },
+      { "text": "uw", "left": 324, "top": 360, "width": 49, "height": 30, "confidence": 0 },
+      { "text": "—", "left": 542, "top": 360, "width": 56, "height": 30, "confidence": 42 },
+      { "text": "a.", "left": 812, "top": 366, "width": 268, "height": 24, "confidence": 0 },
+      { "text": "te.", "left": 1016, "top": 349, "width": 76, "height": 41, "confidence": 9 },
+      { "text": ".", "left": 1118, "top": 381, "width": 13, "height": 9, "confidence": 34 },
+      { "text": "dr", "left": 1207, "top": 353, "width": 36, "height": 34, "confidence": 63 },
+      { "text": "|—", "left": 1414, "top": 350, "width": 59, "height": 40, "confidence": 5 },
+      { "text": "_", "left": 1572, "top": 381, "width": 16, "height": 9, "confidence": 0 }
+    ],
+    [
+      { "text": "v", "left": 159, "top": 0, "width": 26, "height": 19, "confidence": 48 },
+      { "text": " —]", "left": 425, "top": 0, "width": 155, "height": 21, "confidence": 33 },
+      { "text": "[a", "left": 728, "top": 0, "width": 103, "height": 35, "confidence": 22 },
+      { "text": "=", "left": 1155, "top": 0, "width": 47, "height": 26, "confidence": 79 },
+      { "text": "=", "left": 1229, "top": 0, "width": 54, "height": 14, "confidence": 83 },
+      { "text": "Allegro", "left": 201, "top": 62, "width": 139, "height": 35, "confidence": 95 },
+      { "text": "A", "left": 214, "top": 143, "width": 20, "height": 26, "confidence": 89 },
+      { "text": "ud", "left": 264, "top": 142, "width": 49, "height": 27, "confidence": 38 },
+      { "text": "=", "left": 382, "top": 149, "width": 31, "height": 20, "confidence": 79 },
+      { "text": "*", "left": 1031, "top": 149, "width": 30, "height": 20, "confidence": 0 },
+      { "text": "OS", "left": 1098, "top": 140, "width": 26, "height": 29, "confidence": 33 },
+      { "text": "oa", "left": 1179, "top": 156, "width": 20, "height": 13, "confidence": 47 },
+      { "text": "i", "left": 1502, "top": 165, "width": 3, "height": 4, "confidence": 42 }
+    ],
+    [
+      { "text": "3", "left": 1643, "top": 104, "width": 16, "height": 23, "confidence": 96 },
+      { "text": "14", "left": 119, "top": 186, "width": 26, "height": 19, "confidence": 83 },
+      { "text": "pa", "left": 163, "top": 182, "width": 21, "height": 39, "confidence": 2 },
+      { "text": "¥", "left": 252, "top": 190, "width": 14, "height": 31, "confidence": 8 },
+      { "text": "h", "left": 287, "top": 190, "width": 11, "height": 31, "confidence": 30 },
+      { "text": "=", "left": 524, "top": 196, "width": 31, "height": 25, "confidence": 27 },
+      { "text": "—", "left": 622, "top": 196, "width": 23, "height": 25, "confidence": 43 }
+    ],
+    [
+      { "text": "4", "left": 145, "top": 103, "width": 17, "height": 24, "confidence": 96 },
+      { "text": "Adagio", "left": 201, "top": 185, "width": 134, "height": 35, "confidence": 96 },
+      { "text": "PO", "left": 214, "top": 258, "width": 99, "height": 26, "confidence": 0 },
+      { "text": "=", "left": 480, "top": 229, "width": 106, "height": 55, "confidence": 82 },
+      { "text": "=", "left": 645, "top": 233, "width": 128, "height": 51, "confidence": 52 },
+      { "text": "Co", "left": 1014, "top": 229, "width": 46, "height": 55, "confidence": 0 },
+      { "text": "ee", "left": 1264, "top": 257, "width": 188, "height": 27, "confidence": 27 },
+      { "text": ".s", "left": 1470, "top": 265, "width": 56, "height": 19, "confidence": 0 }
+    ],
+    [
+      { "text": "vy", "left": 155, "top": 0, "width": 30, "height": 28, "confidence": 39 },
+      { "text": " —", "left": 510, "top": 0, "width": 131, "height": 26, "confidence": 0 },
+      { "text": "mw", "left": 773, "top": 0, "width": 37, "height": 17, "confidence": 48 },
+      { "text": "oo", "left": 925, "top": 0, "width": 23, "height": 26, "confidence": 0 },
+      { "text": "mw", "left": 1205, "top": 0, "width": 37, "height": 17, "confidence": 48 },
+      { "text": "|—", "left": 1270, "top": 0, "width": 111, "height": 40, "confidence": 41 },
+      { "text": "—", "left": 1423, "top": 0, "width": 64, "height": 16, "confidence": 0 },
+      { "text": "Allegro", "left": 202, "top": 103, "width": 139, "height": 35, "confidence": 95 },
+      { "text": "Nh", "left": 214, "top": 172, "width": 27, "height": 33, "confidence": 48 },
+      { "text": "u#", "left": 264, "top": 176, "width": 49, "height": 29, "confidence": 42 },
+      { "text": "—_", "left": 416, "top": 178, "width": 30, "height": 27, "confidence": 64 },
+      { "text": "lm", "left": 472, "top": 190, "width": 109, "height": 15, "confidence": 24 },
+      { "text": "——", "left": 612, "top": 178, "width": 30, "height": 27, "confidence": 39 },
+      { "text": ".", "left": 1061, "top": 199, "width": 2, "height": 6, "confidence": 0 },
+      { "text": "_", "left": 1242, "top": 197, "width": 19, "height": 8, "confidence": 65 },
+      { "text": "a", "left": 1280, "top": 190, "width": 19, "height": 15, "confidence": 64 },
+      { "text": "®", "left": 1316, "top": 182, "width": 24, "height": 23, "confidence": 25 },
+      { "text": "CL", "left": 1456, "top": 178, "width": 25, "height": 27, "confidence": 7 },
+      { "text": "—", "left": 1503, "top": 191, "width": 35, "height": 14, "confidence": 7 },
+      { "text": "N", "left": 1629, "top": 191, "width": 7, "height": 14, "confidence": 46 }
+    ],
+    [
+      { "text": "5", "left": 1643, "top": 104, "width": 16, "height": 23, "confidence": 96 },
+      { "text": "23", "left": 118, "top": 227, "width": 27, "height": 19, "confidence": 72 },
+      { "text": "A", "left": 167, "top": 231, "width": 17, "height": 31, "confidence": 72 },
+      { "text": "#", "left": 250, "top": 231, "width": 16, "height": 31, "confidence": 66 },
+      { "text": "of", "left": 1143, "top": 230, "width": 64, "height": 32, "confidence": 52 },
+      { "text": "©", "left": 1238, "top": 238, "width": 61, "height": 24, "confidence": 31 },
+      { "text": "_", "left": 1327, "top": 253, "width": 5, "height": 9, "confidence": 84 },
+      { "text": "_", "left": 1397, "top": 253, "width": 10, "height": 9, "confidence": 84 },
+      { "text": "he", "left": 1483, "top": 231, "width": 122, "height": 31, "confidence": 10 },
+      { "text": "®", "left": 1621, "top": 238, "width": 25, "height": 24, "confidence": 22 }
+    ]
+  ]
+}
