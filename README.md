@@ -2,6 +2,8 @@
 
 The rules of [fortissimo](https://github.com/claudiamatosa/fortissimo) that turn notes, beats and pages of sheet music into notation. The app and [fortissimo-api](https://github.com/claudiamatosa/fortissimo-api) both use them from here, so that the same recording or page gives the same score in a browser and on a server.
 
+> **For research purposes only, for now.** `engine/models` pins the HTDemucs model, which separates the voice in a recording. The author of that model provides the weights "only for scientific purposes". Until the model is replaced or the terms are settled ([fortissimo issue 52](https://github.com/claudiamatosa/fortissimo/issues/52)), use what is built on these rules for research only. The code stays under the AGPL-3.0.
+
 Nothing here needs a browser or a server. Models, ONNX sessions and the XML parser are passed in.
 
 ## What is here
