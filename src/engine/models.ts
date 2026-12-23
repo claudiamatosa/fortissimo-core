@@ -10,10 +10,14 @@ export interface Model {
  * too, so nobody can swap a model for another. To update one, take both from its page on Hugging Face.
  */
 export const AUDIO_MODELS = {
+  /**
+   * SCNet small, which separates the voice: the network between its STFT and iSTFT, with int8 weights, as
+   * `@audio/neural-separate` runs it. The author of SCNet states that the weights are MIT, in starrytong/SCNet issue 35.
+   */
   separation: {
-    url: 'https://huggingface.co/timcsy/demucs-web-onnx/resolve/92e33df61cfc9eb820272aaa62d2ef6dcf4d950d/htdemucs_embedded.onnx',
-    bytes: 180_534_758,
-    sha256: 'e5e425c17683f163a472462eb5f5a4ffcd11c31858d57fbd0833b012d8b88077',
+    url: 'https://huggingface.co/audiojs/scnet/resolve/e71bcdb42bce1d62b7fae25ba90fcbcf90f73f46/scnet.int8.onnx',
+    bytes: 12_900_277,
+    sha256: '98228931494151762a1c4ab1ec7899a894b1f81fd4a509921a9d2f9bacc50845',
   },
   beats: {
     url: 'https://huggingface.co/openmirlab/beat-this-onnx/resolve/1677583e5382330c61ea206c5b84a1460f5cbe0a/beat_this_final0.onnx',
