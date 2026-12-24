@@ -1,6 +1,6 @@
 # Working on fortissimo-core
 
-`README.md` says what is here and how to run the checks.
+`README.md` shows what is here, and `docs/development.md` how to run the checks.
 
 ## What belongs here
 
