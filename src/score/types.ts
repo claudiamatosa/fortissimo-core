@@ -146,6 +146,8 @@ export interface Movement {
   title?: string;
   /** The key from this measure on. Missing when it is the key of the movement before. */
   key?: Key;
+  /** Quarter notes a minute from this measure on. Missing when it is the speed of the movement before. */
+  bpm?: number;
 }
 
 export interface Score extends ViolinLine {
@@ -154,7 +156,7 @@ export interface Score extends ViolinLine {
   key: Key;
   /** Sorted, the first at measure 0. */
   meters: Meter[];
-  /** Quarter notes a minute. */
+  /** Quarter notes a minute, from the start to the first movement with a speed of its own. */
   bpm: number;
   measures: number;
   /**

@@ -25,6 +25,7 @@ import {
   setMeter,
   setPitch,
   setString,
+  setTempoFrom,
   startMovement,
   startSpanAt,
   startTriplet,
@@ -38,6 +39,7 @@ import {
 import { itemAt, itemsOf } from './items.ts';
 import { keyWith } from './keys.ts';
 import { keyAt } from './movements.ts';
+import { bpmAt } from './tempo.ts';
 import { SIXTEENTH as S } from './ticks.ts';
 import type { Score, WrittenNote } from './types.ts';
 
@@ -506,6 +508,19 @@ describe('movements', () => {
     expect(joinMovement(piece, 8).movements).toEqual([{ measure: 0, title: 'I' }]);
     // Empty, rather than missing, so that a version of the piece can say so.
     expect(joinMovement({ ...piece, movements: [{ measure: 4 }] }, 4).movements).toEqual([]);
+  });
+
+  test('sets the speed of the movement a bar is in, and the others keep theirs', () => {
+    const slow = setTempoFrom(piece, 9, 60);
+    expect([bpmAt(slow, 0), bpmAt(slow, 8)]).toEqual([piece.bpm, 60]);
+    const fast = setTempoFrom(piece, 0, 150);
+    expect([bpmAt(fast, 0), bpmAt(fast, 8)]).toEqual([150, piece.bpm]);
+  });
+
+  test('gives a joined movement the speed of the one before, and the next one keeps its own', () => {
+    const three = { ...piece, movements: [{ measure: 0 }, { measure: 4, bpm: 60 }, { measure: 8 }] };
+    const joined = joinMovement(three, 4);
+    expect([bpmAt(joined, 4), bpmAt(joined, 8)]).toEqual([piece.bpm, 60]);
   });
 
   test('keeps the notes of a joined movement in another key sounding the same', () => {

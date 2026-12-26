@@ -1,4 +1,4 @@
-import { isHeading, type LineStart, type MovementClues } from '../score/findMovements.ts';
+import { isHeading, isMovementName, type LineStart, type MovementClues } from '../score/findMovements.ts';
 import type { LineLayout, PageLayout, TextItem } from './types.ts';
 import { wordsOf } from './words.ts';
 
@@ -32,7 +32,7 @@ function rowsOf(items: TextItem[]): TextItem[][] {
 }
 
 /** The words above a line that read as its heading: at the start of the line or over its middle, nowhere else. */
-function headingOf(line: LineLayout, above: TextItem[]) {
+function headingOf(line: LineLayout, above: TextItem[], reads = isHeading) {
   const lineMiddle = (line.left + line.right) / 2;
   const placed = (item: TextItem) =>
     Math.abs(item.left - line.left) <= NEAR_START || Math.abs(item.left + item.width / 2 - lineMiddle) <= NEAR_MIDDLE;
@@ -41,10 +41,10 @@ function headingOf(line: LineLayout, above: TextItem[]) {
     // The number of a movement comes first, wherever it is on the row.
     const row = [...unordered.filter(isNumbering), ...unordered.filter((item) => !isNumbering(item))];
     const whole = row.map((item) => item.text).join(' ');
-    if (row.every(placed) && isHeading(whole))
+    if (row.every(placed) && reads(whole))
       return [{ text: tidy(whole), height: Math.max(...row.map((i) => i.height)) }];
     return row
-      .filter((item) => placed(item) && isHeading(item.text))
+      .filter((item) => placed(item) && reads(item.text))
       .map((item) => ({ text: tidy(item.text), height: item.height }));
   });
   if (!parts.length) return undefined;
@@ -64,6 +64,7 @@ function headingOf(line: LineLayout, above: TextItem[]) {
  * said about a line is kept.
  */
 export function headingsFromLayout(layout: PageLayout[], clues: MovementClues): MovementClues {
+  const endings = { ...clues.endings };
   const starts = new Map<number, LineStart>(clues.lineStarts.map((line) => [line.measure, line]));
   // The usual size of the words of the whole piece: one page may have smaller ones than the others. Words recognised
   // in a picture are only those above some lines, so they don't say what is usual.
@@ -79,7 +80,14 @@ export function headingsFromLayout(layout: PageLayout[], clues: MovementClues): 
     lines.forEach((line, i) => {
       const from = i === 0 ? 0 : lines[i - 1].bottom;
       const above = text.filter((item) => item.top >= from && item.top + item.height <= line.top);
-      const heading = headingOf(line, above);
+      const before = line.measure - 1;
+      const isRepeated = clues.repeats?.includes(before);
+      const usualHeading = headingOf(line, above);
+      const heading =
+        usualHeading ??
+        // The size of these words says little, so only the names of dances count.
+        (isRepeated || endings[before] ? headingOf(line, above, (text) => isMovementName(text)) : undefined);
+      if (heading && isRepeated) endings[before] = 'final';
       const known = starts.get(line.measure) ?? { measure: line.measure };
       const staff = line.bottom - line.top;
       const extra = i > 0 && gaps.length > 1 ? (line.top - lines[i - 1].bottom - usualGap) / staff : undefined;
@@ -88,6 +96,7 @@ export function headingsFromLayout(layout: PageLayout[], clues: MovementClues): 
         ...(!known.heading &&
           heading && {
             heading: heading.text,
+            ...(!usualHeading && { isName: true }),
             ...(usual > 0 && !page.recognised && { headingSize: heading.height / usual }),
           }),
         ...(known.gapAbove === undefined && extra !== undefined && extra > 0 && { gapAbove: extra }),
@@ -95,5 +104,5 @@ export function headingsFromLayout(layout: PageLayout[], clues: MovementClues): 
       });
     });
   }
-  return { ...clues, lineStarts: [...starts.values()].sort((a, b) => a.measure - b.measure) };
+  return { ...clues, endings, lineStarts: [...starts.values()].sort((a, b) => a.measure - b.measure) };
 }

@@ -54,3 +54,11 @@ test('reads a dense piece quickly, in one pass over the notes', () => {
   expect(performance.now() - started).toBeLessThan(400);
   expect(bars[0]!.lines[0]!.items[3]!.ends).toEqual(['slur']);
 });
+
+test('gives a new speed where a movement starts', () => {
+  const score = { ...mixedMeters(), bpm: 120, movements: [{ measure: 0 }, { measure: 1, bpm: 60 }] };
+  const bars = musicBars(score, [1]);
+  expect(bars[0].change?.bpm).toBe(120);
+  expect(bars[1].change?.bpm).toBe(60);
+  expect(bars[2].change?.bpm).toBeUndefined();
+});

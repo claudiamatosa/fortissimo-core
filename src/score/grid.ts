@@ -1,5 +1,5 @@
 import { firstBeatsPerBar, totalLength } from './bars.ts';
-import type { TempoAt } from './readMusicXml.ts';
+import { type TempoAt, temposOf } from './tempo.ts';
 import { TICKS_PER_QUARTER } from './ticks.ts';
 import type { BeatGrid, Score } from './types.ts';
 
@@ -30,3 +30,6 @@ export function gridWithTempos(score: Score, tempos: TempoAt[]): BeatGrid {
   });
   return { ...even, beats };
 }
+
+/** The beats of a score that is written here, where only movements change the speed. */
+export const gridOf = (score: Score): BeatGrid => gridWithTempos(score, temposOf(score));

@@ -3,6 +3,7 @@ import { barFinder } from './bars.ts';
 import { itemsOf } from './items.ts';
 import { keyAt } from './movements.ts';
 import { lineContext, type NoteFacts, noteFacts } from './noteFacts.ts';
+import { bpmAt } from './tempo.ts';
 import type { Key, MeasureSign, Meter, Score, Violin } from './types.ts';
 import { withViolin } from './violins.ts';
 
@@ -33,11 +34,13 @@ export function musicBars(score: Score, violins: Violin[]): MusicBar[] {
     const key = keyAt(score, measure);
     const meter = score.meters.find((m) => m.measure === measure);
     const isNewKey = measure > 0 && !sameKey(key, keyAt(score, measure - 1));
+    const bpm = bpmAt(score, measure);
+    const isNewSpeed = measure > 0 && bpm !== bpmAt(score, measure - 1);
     const change =
       measure === 0
-        ? { key, meter: score.meters[0], bpm: score.bpm }
-        : isNewKey || meter
-          ? { ...(isNewKey && { key }), ...(meter && { meter }) }
+        ? { key, meter: score.meters[0], bpm }
+        : isNewKey || meter || isNewSpeed
+          ? { ...(isNewKey && { key }), ...(meter && { meter }), ...(isNewSpeed && { bpm }) }
           : undefined;
     const movement = score.movements?.find((m) => m.measure === measure)?.title;
     return {

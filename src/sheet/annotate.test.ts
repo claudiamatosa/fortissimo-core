@@ -13,7 +13,7 @@ const facts = {
   composer: 'Henry Eccles',
   movements: [
     { measure: 0, title: 'I. Largo' },
-    { measure: 20, title: 'II. Allegro' },
+    { measure: 20, title: 'II. Allegro', bpm: 132 },
   ],
 };
 
@@ -77,4 +77,27 @@ test('leaves out a movement past the last measure', () => {
 test('refuses what is not MusicXML', () => {
   for (const text of ['<score-partwise><part', '<html/>', ''])
     expect(() => annotateSheet(text, facts, parser)).toThrow(expect.objectContaining({ reason: 'unreadable' }));
+});
+
+test('a dance after a repeat is found on the page, and again in what was written', () => {
+  const bar = '<note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration></note>';
+  const repeat = '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>';
+  const attributes =
+    '<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>';
+  const suite =
+    '<score-partwise><part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list><part id="P1">' +
+    `<measure number="1">${attributes}${bar}${repeat}</measure>` +
+    `<measure number="2"><print new-system="yes"/>${bar}${repeat}</measure></part></score-partwise>`;
+  const line = (measure: number, top: number) => ({ measure, top, bottom: top + 0.04, left: 0.1, right: 0.9 });
+  const layout = [
+    {
+      file: 0,
+      page: 0,
+      lines: [line(0, 0.2), line(1, 0.3)],
+      text: [{ text: 'Badinerie', left: 0.1, top: 0.27, width: 0.1, height: 0.01 }],
+    },
+  ];
+  const found = describeSheet(suite, layout, parser);
+  expect(found.movements).toMatchObject([{ measure: 0 }, { measure: 1, title: 'Badinerie' }]);
+  expect(describeSheet(annotateSheet(suite, found, parser), undefined, parser)).toEqual(found);
 });

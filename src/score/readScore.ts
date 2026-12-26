@@ -101,6 +101,7 @@ export function readMovements(value: unknown, measures: number): Pick<Score, 'mo
         measure: whole(movement.measure, 0, measures - 1),
         ...(title && { title }),
         ...(movement.key !== undefined && { key: readKey(movement.key) }),
+        ...(movement.bpm !== undefined && { bpm: number(movement.bpm, 20, 400) }),
       };
     });
     check(

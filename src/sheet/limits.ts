@@ -1,6 +1,6 @@
 import { MAX_SECONDS } from '../audio/limits.ts';
 import type { FailureReason } from '../engine/types.ts';
-import { DEFAULT_BPM } from '../score/readMusicXml.ts';
+import { DEFAULT_BPM } from '../score/movementSpeeds.ts';
 
 /** The most that is read at once: the limits of homr-web, checked early so that nobody waits for the models first. */
 export const SHEET_LIMITS = { fileBytes: 200 * 1024 ** 2, files: 200 };

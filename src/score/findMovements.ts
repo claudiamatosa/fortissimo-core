@@ -5,6 +5,8 @@ export interface LineStart {
   measure: number;
   /** Text just above the line, joined in reading order. */
   heading?: string;
+  /** The heading is the name of a movement by where it is, though it doesn't read as one anywhere else. */
+  isName?: boolean;
   /** Font size of that text over the size of the words in the music, where known. */
   headingSize?: number;
   /** Empty space above the line, in stave heights, where known. */
@@ -24,6 +26,8 @@ export interface MovementClues {
   tempoChanges: number[];
   /** Measures numbered 1 again in the file. */
   numberRestarts: number[];
+  /** Measures that end with a repeat, where no second ending follows. */
+  repeats?: number[];
   /** The title of the piece, so that it isn't taken for a heading. */
   title?: string;
 }
@@ -50,6 +54,25 @@ const MODIFIERS = new Set(
     'grazioso espressivo dolce tempo primo di quasi un alla del della'
   ).split(' '),
 );
+/** Dances and other pieces of a suite. They are titles of whole pieces too, so they only count after a closing bar line. */
+const DANCES = new Set(
+  (
+    'anglaise arioso badinerie barcarolle berceuse bolero boléro burlesca canzona capriccio caprice csárdás czardas ' +
+    'ecossaise écossaise entrée forlane forlana galliard galop habanera hornpipe humoresque jig loure ländler mazurka ' +
+    'musette nocturne ouverture overture passepied pastorale pavane polka reel rejouissance réjouissance rigaudon ' +
+    'serenade sicilienne sinfonia tambourin tarantella toccata'
+  ).split(' '),
+);
+/** Words in a large font that aren't a name: where to go on, how to play, and the parts of a song. */
+const NOT_NAMES = new Set(
+  (
+    'a al bridge chorus coda con cresc da dal dim div dolce ds dc ending espr fade fine hook interlude intro last ' +
+    'meno outro piu più pizz play poco rall refrain repeat rit ritard segno senza soli solo straight sul swing tag ' +
+    'tempo time to tutti unis verse arco'
+  ).split(' '),
+);
+/** A name that isn't known is only taken from words this much larger than those in the music. */
+const VERY_LARGE = 1.6;
 const ROMAN = /^(?=[ivxl])l?x{0,3}(ix|iv|v?i{0,3})$/;
 const NUMBER = /^\d{1,2}$/;
 
@@ -57,20 +80,37 @@ const NUMBER = /^\d{1,2}$/;
 const tidy = (text: string) => text.replace(/^[\s\-–—([]+|[\s\-–—)\]]+$/g, '').replace(/\s+/g, ' ');
 const isNumeral = (word: string) => ROMAN.test(word) || NUMBER.test(word);
 
-/** Whether text reads as a movement heading: numerals, "Mvt", tempo words or the names of forms. */
-export function isHeading(text: string): boolean {
-  const words = tidy(text)
+const wordsOf = (text: string) =>
+  tidy(text)
     .toLowerCase()
     .split(' ')
     .map((word) => word.replace(/[.,:;]+$/, ''))
     .filter(Boolean);
+
+/** Whether text reads as a movement heading: numerals, "Mvt", tempo words or the names of forms. */
+export function isHeading(text: string): boolean {
+  const words = wordsOf(text);
   if (!words.length) return false;
   const [first] = words;
   if (!isNumeral(first) && !STARTERS.has(first)) return false;
   return words.every((word) => isNumeral(word) || STARTERS.has(word) || MODIFIERS.has(word));
 }
 
-const sameText = (a: string, b: string) => {
+/**
+ * Whether text just after a closing bar line names a movement, though it isn't a usual heading: a dance, as in
+ * "Badinerie" or "Passepied II", or any other name in a very large font.
+ */
+export function isMovementName(text: string, size = 0): boolean {
+  const words = wordsOf(text);
+  const isKnown = (word: string) => isNumeral(word) || DANCES.has(word) || STARTERS.has(word) || MODIFIERS.has(word);
+  if (words.some((word) => DANCES.has(word)) && words.every(isKnown)) return true;
+  const [first = ''] = words;
+  // Rehearsal letters, "D.C." and "2nd time" are not names.
+  return size >= VERY_LARGE && /^\p{Lu}/u.test(tidy(text)) && /^\p{L}{2,}$/u.test(first) && !NOT_NAMES.has(first);
+}
+
+/** Whether two texts are the same but for capitals, spaces and punctuation. */
+export const sameText = (a: string, b: string) => {
   const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   return plain(a) === plain(b);
 };
@@ -89,8 +129,8 @@ export function findMovements(clues: MovementClues): Movement[] {
     ...clues.timeChanges,
     ...clues.tempoChanges,
   ]);
-  const titled = ({ heading }: LineStart) =>
-    heading && isHeading(heading) && !(title && sameText(heading, title)) ? tidy(heading) : undefined;
+  const titled = ({ heading, isName }: LineStart) =>
+    heading && (isName || isHeading(heading)) && !(title && sameText(heading, title)) ? tidy(heading) : undefined;
   const standsOut = (line: LineStart) =>
     Boolean(line.heading && titled(line) && ((line.headingSize ?? 0) >= LARGE || (line.gapAbove ?? 0) >= SPACE));
 

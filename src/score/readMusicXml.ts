@@ -5,12 +5,18 @@ import { headingsFromLayout } from '../sheet/headingsFromLayout.ts';
 import { titleFromLayout } from '../sheet/titleFromLayout.ts';
 import type { PageLayout } from '../sheet/types.ts';
 import { barFinder, totalLength } from './bars.ts';
-import { findMovements, isHeading, type MovementClues } from './findMovements.ts';
+import { findMovements, isHeading, isMovementName, type MovementClues, sameText } from './findMovements.ts';
+import { type Instrument, instrumentOf } from './instruments.ts';
 import { endOf } from './items.ts';
 import { keyWith } from './keys.ts';
+import { asMarked, DEFAULT_BPM, lasts, withSpeeds } from './movementSpeeds.ts';
+import { keyAtTick } from './movements.ts';
+import { spell } from './spelling.ts';
 import { STRINGS } from './strings.ts';
+import type { TempoAt } from './tempo.ts';
 import { TICKS_PER_QUARTER, WHOLE } from './ticks.ts';
 import type {
+  Alter,
   Finger,
   Grace,
   Key,
@@ -32,6 +38,8 @@ export interface PlacedNote {
   start: number;
   length: number;
   midi: number;
+  /** The kind of instrument that plays it, where that isn't the piano. */
+  instrument?: Instrument;
 }
 
 /** What a sheet-music file holds that the app can use. */
@@ -44,11 +52,6 @@ export interface SheetMusic {
   composer?: string;
   /** Where the speed changes after the start, in ticks, and to how many quarter notes a minute. */
   tempos?: TempoAt[];
-}
-
-export interface TempoAt {
-  at: number;
-  bpm: number;
 }
 
 const EXTENSIONS = /\.(musicxml|xml|mxl)$/i;
@@ -67,7 +70,6 @@ const LARGEST_FILE = 20_000_000;
 const MOST_GRACES = 8;
 const MOST_NOTES = 20_000;
 const MOST_MEASURES = 3000;
-export const DEFAULT_BPM = 96;
 /** Slower than this is more likely a mistake in the file than music. */
 const SLOWEST_BPM = 20;
 /** More changes of speed than any piece has. */
@@ -140,15 +142,19 @@ export function parseScore(text: string, parser: XmlParser): Document {
 
 /** The parts of a score, and the one that is read as the violin. */
 export function partsOf(document: Document) {
-  const names = new Map(
+  const listed = new Map(
     [...document.querySelectorAll('part-list > score-part')].map((p) => [
       p.getAttribute('id'),
-      p.querySelector('part-name')?.textContent ?? '',
+      {
+        name: p.querySelector('part-name')?.textContent ?? '',
+        sound: p.querySelector('instrument-sound')?.textContent?.trim(),
+        program: numberIn(p.querySelector('midi-program')),
+      },
     ]),
   );
   const parts = [...document.querySelectorAll('score-partwise > part')].map((part) => ({
     element: part,
-    name: names.get(part.getAttribute('id')) ?? '',
+    ...(listed.get(part.getAttribute('id')) ?? { name: '' }),
     staves: Number(part.querySelector('attributes > staves')?.textContent ?? 1),
   }));
   if (parts.length === 0) throw new EngineError('no-music');
@@ -187,14 +193,12 @@ export function readMusicXml(
     .flatMap((p) => {
       const { all, keys } = readPart(p.element);
       const shift = shiftOf(p.element, keys, violin.keys);
-      return all.map((n) => ({ ...n, midi: n.midi + shift(n.start) }));
+      const instrument = instrumentOf(p);
+      return all.map((n) => ({ ...n, midi: n.midi + shift(n.start), ...(instrument && { instrument }) }));
     })
     .filter(({ midi }) => midi >= 0 && midi <= 127)
     .sort((a, b) => a.start - b.start);
   if (violin.melody.length === 0) throw new EngineError('no-music');
-  // The backing is rendered for the whole song, so it is limited like a recording.
-  if ((totalLength(violin.score) * 60) / (violin.score.bpm * TICKS_PER_QUARTER) > MAX_SECONDS)
-    throw new EngineError('too-long');
   // Music read from a PDF or a picture has neither: the first page may show them.
   const printed = layout ? titleFromLayout(layout) : {};
   const title =
@@ -209,12 +213,18 @@ export function readMusicXml(
   const named = document.querySelector('movement-title')?.textContent?.trim();
   // A movement title names the first movement, when the work has a title of its own and there are others.
   if (movements.length && !movements[0].title && named && named !== title) movements[0].title = named;
+  // The backing is rendered for the whole song, so it is limited like a recording. Slow titles don't count.
+  const plain = movements.length ? asMarked({ ...violin.score, movements }, violin.marks) : violin;
+  if (lasts(plain.score, plain.tempos) > MAX_SECONDS) throw new EngineError('too-long');
+  const { score, tempos } = movements.length
+    ? withSpeeds({ ...violin.score, movements }, violin.marks)
+    : { score: violin.score, tempos: violin.tempos };
   return {
-    score: { ...violin.score, ...(movements.length && { movements }) },
+    score: withSpelling(score),
     piano,
     title,
     ...(composer && { composer }),
-    ...(violin.tempos.length > 0 && { tempos: violin.tempos }),
+    ...(tempos.length > 0 && { tempos }),
   };
 }
 
@@ -222,6 +232,28 @@ const numberIn = (element: Element | null) => Math.round(Number(element?.textCon
 
 /** The size of the words in most music, in points, for telling a heading from a direction. */
 const WORDS_SIZE = 10;
+
+const SECOND_ENDING = 'barline > ending[number="2"][type="start"]';
+const isRepeated = (measure: Element) => measure.querySelector('barline > repeat[direction="backward"]') !== null;
+/** A bar that closes something, with a repeat or a final or double bar line. */
+const isClosing = (measure: Element) =>
+  isRepeated(measure) ||
+  ['light-heavy', 'light-light', 'heavy-heavy'].includes(
+    measure.querySelector('barline[location="right"] > bar-style')?.textContent ?? '',
+  );
+/** A short bar before the first one. Files mark a short last bar in the same way, so one that closes isn't a pickup. */
+const isPickup = (measure: Element) =>
+  (measure.getAttribute('number') === '0' || measure.getAttribute('implicit') === 'yes') && !isClosing(measure);
+
+/** Whether words above a measure name a movement, where the measure before it closes something. */
+const isNameHere = (words: Element, title = '') => {
+  const text = words.textContent ?? '';
+  return (
+    words.localName === 'words' &&
+    !sameText(text, title) &&
+    isMovementName(text, Number(words.getAttribute('font-size')) / WORDS_SIZE)
+  );
+};
 
 /**
  * What a part shows about where movements start: lines of music, the bar lines before them, changes of key, time and
@@ -240,13 +272,13 @@ export function readClues(part: Element, title?: string): MovementClues {
     numberRestarts: [],
     ...(title && { title }),
   };
-  const headings = new Map<number, { heading: string; headingSize?: number }>();
+  const headings = new Map<number, { heading: string; headingSize?: number; isName?: boolean }>();
   const printed = new Set<number>([0]);
   let minor = false;
   measures.forEach((measure, i) => {
     if (measure.querySelector('print[new-system="yes"], print[new-page="yes"]')) printed.add(i);
     const style = measure.querySelector('barline[location="right"] > bar-style')?.textContent;
-    if (style === 'light-heavy') clues.endings[i] = 'final';
+    if (style === 'light-heavy' && !isRepeated(measure)) clues.endings[i] = 'final';
     else if (style === 'light-light' || style === 'heavy-heavy') clues.endings[i] = 'double';
     const key = measure.querySelector('attributes > key');
     if (key) {
@@ -256,18 +288,34 @@ export function readClues(part: Element, title?: string): MovementClues {
     }
     if (i > 0 && measure.querySelector('attributes > time')) clues.timeChanges.push(i);
     if (i > 0 && measure.querySelector('sound[tempo]')) clues.tempoChanges.push(i);
-    if (i > 0 && measure.getAttribute('number') === '1') clues.numberRestarts.push(i);
-    const words = [...measure.querySelectorAll('direction words, direction rehearsal')].find((w) =>
-      isHeading(w.textContent ?? ''),
-    );
+    if (i > 0 && measure.getAttribute('number') === '1') {
+      const from = isPickup(measures[i - 1]) ? i - 1 : i;
+      if (from > 0) clues.numberRestarts.push(from);
+    }
+    const texts = [...measure.querySelectorAll('direction words, direction rehearsal')];
+    const usual = texts.find((w) => isHeading(w.textContent ?? ''));
+    const isAfterClosing = i > 0 && isClosing(measures[i - 1]) && !measure.querySelector(SECOND_ENDING);
+    const words = usual ?? (isAfterClosing ? texts.find((w) => isNameHere(w, title)) : undefined);
     if (words) {
       const size = Number(words.getAttribute('font-size'));
       headings.set(i, {
         heading: (words.textContent ?? '').trim(),
+        ...(!usual && { isName: true }),
         ...(size > 0 && { headingSize: size / WORDS_SIZE }),
       });
     }
   });
+  // A repeat ends a movement only if something new begins after it.
+  const isNew = new Set([
+    ...clues.keyChanges.map(({ measure }) => measure),
+    ...clues.timeChanges,
+    ...clues.tempoChanges,
+    ...headings.keys(),
+  ]);
+  clues.repeats = measures.flatMap((measure, i) =>
+    isRepeated(measure) && measures[i + 1] && !measures[i + 1].querySelector(SECOND_ENDING) ? [i] : [],
+  );
+  for (const i of clues.repeats) if (isNew.has(i + 1)) clues.endings[i] = 'final';
   const starts = new Set(printed);
   if (printed.size === 1) {
     for (const at of Object.keys(clues.endings)) starts.add(Number(at) + 1);
@@ -337,6 +385,7 @@ interface Event {
   end: number;
   /** Missing for a rest. */
   midi?: number;
+  alter?: Alter;
   /** For notes in a tuplet: how many share the time of how many. */
   ratio?: [actual: number, normal: number];
   /** Starts a tuplet bracket. */
@@ -392,6 +441,21 @@ function readPart(part: Element) {
   const sign = (index: number, value: MeasureSign) => {
     signs[index] ??= [];
     if (!signs[index].includes(value)) signs[index].push(value);
+  };
+
+  /** The ending that has started and not stopped, which is marked on every measure once it does. */
+  let opened: { from: number; ending: MeasureSign } | undefined;
+  const readEnding = (barline: Element, index: number) => {
+    const ending = barline.querySelector('ending');
+    if (!ending) return;
+    const number = ending.getAttribute('number')?.trim();
+    if (ending.getAttribute('type') === 'start') {
+      opened = number === '1' || number === '2' ? { from: index, ending: `ending-${number}` } : undefined;
+      if (opened) sign(index, opened.ending);
+    } else if (opened) {
+      for (let at = opened.from; at <= index; at++) sign(at, opened.ending);
+      opened = undefined;
+    }
   };
 
   measures.forEach((measure, index) => {
@@ -482,23 +546,25 @@ function readPart(part: Element) {
           cursor += amount(child.querySelector('duration'));
           break;
         case 'barline':
+          readEnding(child, index);
           readBarline(child, index, sign);
           break;
         case 'note': {
           const voice = child.querySelector(':scope > voice')?.textContent ?? '1';
           const staff = child.querySelector(':scope > staff')?.textContent ?? '1';
-          const midi = midiOf(child.querySelector(':scope > pitch'));
+          const pitch = pitchOf(child.querySelector(':scope > pitch'));
+          const midi = pitch?.midi;
           const grace = child.querySelector(':scope > grace');
           if (grace) {
             if (++graceNotes > MOST_NOTES) throw unreadable('too many notes');
             // Played before the next note in the same voice, taking no written time.
-            if (midi !== undefined)
+            if (pitch)
               // A song keeps at most eight before one note: the last eight of a longer run.
               waiting.set(
                 `${staff}/${voice}`,
                 [
                   ...(waiting.get(`${staff}/${voice}`) ?? []),
-                  { midi, ...(grace.getAttribute('slash') === 'yes' && { slash: true }) },
+                  { ...pitch, ...(grace.getAttribute('slash') === 'yes' && { slash: true }) },
                 ].slice(-MOST_GRACES),
               );
             leading.set(`${staff}/${voice}`, [
@@ -528,6 +594,7 @@ function readPart(part: Element) {
             start: toTicks(start),
             end: toTicks(start + duration),
             midi,
+            alter: pitch?.alter,
             ...(ratio && { ratio }),
             ...(ratio && child.querySelector('notations > tuplet[type="start"]') && { bracket: true as const }),
             ...(graces && { graces }),
@@ -631,11 +698,11 @@ function readPart(part: Element) {
     measures: count,
   };
   // The changes after the first speed, each a speed that can be played, and only where it really changes.
-  const changes = tempos
-    .filter(({ at, bpm: speed }) => at > 0 && speed >= SLOWEST_BPM && speed <= 400)
-    .filter(({ bpm: speed }, i, list) => speed !== (list[i - 1]?.bpm ?? score.bpm))
-    .slice(0, MOST_TEMPOS);
-  return { score, all, melody: notes, keys, tempos: changes };
+  const marks = tempos.filter(({ bpm: speed }) => speed >= SLOWEST_BPM && speed <= 400).slice(0, MOST_TEMPOS);
+  const changes = marks
+    .filter(({ at }) => at > 0)
+    .filter(({ bpm: speed }, i, list) => speed !== (list[i - 1]?.bpm ?? score.bpm));
+  return { score, all, melody: notes, keys, tempos: changes, marks };
 }
 
 /** The numbers of the slurs that begin or end on a note, which tell those that overlap apart. */
@@ -652,13 +719,29 @@ function playedWith(note: Element): { finger?: Finger; string?: ViolinString } {
   return { finger, string };
 }
 
-function midiOf(pitch: Element | null) {
+/** A pitch and the sign it is written with, which is missing where the app has none for it, such as a double sharp. */
+function pitchOf(pitch: Element | null): { midi: number; alter?: Alter } | undefined {
   if (!pitch) return undefined;
   const step = STEPS[pitch.querySelector('step')?.textContent ?? ''];
   const octave = Number(pitch.querySelector('octave')?.textContent);
   if (step === undefined || !Number.isFinite(octave)) return undefined;
-  const midi = 12 * (octave + 1) + step + Math.round(Number(pitch.querySelector('alter')?.textContent) || 0);
-  return midi >= 0 && midi <= 127 ? midi : undefined;
+  const alter = Math.round(Number(pitch.querySelector('alter')?.textContent) || 0);
+  const midi = 12 * (octave + 1) + step + alter;
+  if (midi < 0 || midi > 127) return undefined;
+  return { midi, ...(Math.abs(alter) <= 1 && { alter: alter as Alter }) };
+}
+
+/** Keeps how a note is written only where the key would give it another name, such as C sharp in D minor. */
+function withSpelling(score: Score): Score {
+  const spelt = <T extends { midi: number; alter?: Alter }>({ alter, ...note }: T, fifths: number) => ({
+    ...note,
+    ...(alter !== undefined && spell(note.midi, fifths).alter !== alter && { alter }),
+  });
+  const notes = score.notes.map((note) => {
+    const { fifths } = keyAtTick(score, note.start);
+    return { ...spelt(note, fifths), ...(note.graces && { graces: note.graces.map((g) => spelt(g, fifths)) }) };
+  });
+  return { ...score, notes };
 }
 
 function ratioOf(modification: Element): [number, number] | undefined {
@@ -735,7 +818,7 @@ function topLine(events: Event[]): LineItem[] {
     written.push({
       start: e.start,
       length: end - e.start,
-      ...(e.midi !== undefined && { midi: e.midi }),
+      ...(e.midi !== undefined && { midi: e.midi, alter: e.alter }),
       ...(e.ratio && { ratio: e.ratio }),
       ...(e.bracket && { bracket: e.bracket }),
       ...(e.graces && { graces: e.graces }),
@@ -753,12 +836,6 @@ function topLine(events: Event[]): LineItem[] {
 function readBarline(barline: Element, index: number, sign: (index: number, value: MeasureSign) => void) {
   const repeat = barline.querySelector('repeat')?.getAttribute('direction');
   if (repeat === 'forward') sign(index, 'repeat-start');
-  const ending = barline.querySelector('ending');
-  if (ending?.getAttribute('type') === 'start') {
-    const number = ending.getAttribute('number')?.trim();
-    if (number === '1') sign(index, 'ending-1');
-    if (number === '2') sign(index, 'ending-2');
-  }
   if (repeat === 'backward') sign(index, 'repeat-end');
   const style = barline.querySelector('bar-style')?.textContent;
   if (style === 'light-heavy' && repeat !== 'backward') sign(index, 'final-bar');

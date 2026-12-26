@@ -2,6 +2,7 @@ import { barLength, barStart, measureAt, meterAt, totalLength } from './bars.ts'
 import { EDIT_VALUES, endOf, isNote } from './items.ts';
 import { keyAt, keyAtTick, nextPart, partStart } from './movements.ts';
 import { canFinger, canPlayOn } from './strings.ts';
+import { bpmAt } from './tempo.ts';
 import type {
   Alter,
   Finger,
@@ -500,6 +501,22 @@ const unwritten = ({ alter: _, ...note }: WrittenNote): WrittenNote => ({
 
 export const setTempo = (score: Score, bpm: number): Score => ({ ...score, bpm });
 
+/** The speed of the part a measure is in, or of the whole score without movements. */
+export function setTempoFrom(score: Score, measure: number, bpm: number): Score {
+  const { movements } = score;
+  if (!movements?.length) return setTempo(score, bpm);
+  const first = partStart(score, measure);
+  const until = nextPart(score, measure);
+  const old = bpmAt(score, first);
+  const onScore = first === 0 && !movements.find((m) => m.measure === 0)?.bpm;
+  const changed = movements.map((m) => {
+    if (m.measure === first) return onScore ? m : { ...m, bpm };
+    // The part after keeps the speed it had from this one.
+    return m.measure === until && !m.bpm ? { ...m, bpm: old } : m;
+  });
+  return { ...score, ...(onScore && { bpm }), movements: changed };
+}
+
 type Signature = Pick<Meter, 'beats' | 'beatType'>;
 
 /** Not when a tuplet would go over a bar line, as it can only be written inside one measure. */
@@ -709,10 +726,11 @@ export function joinMovement(score: Score, measure: number): Score {
   const movements = score.movements ?? [];
   const i = movements.findIndex((m) => m.measure === measure);
   if (i < 0) return score;
-  const { key } = movements[i];
+  const { key, bpm } = movements[i];
   const after = movements[i + 1];
-  // The movement after keeps the key it had from this one.
-  const rest = movements.flatMap((m, j) => (j === i ? [] : j === i + 1 && key && !m.key ? [{ ...m, key }] : [m]));
+  // The movement after keeps the key and the speed it had from this one.
+  const kept = { ...(key && { key }), ...(bpm && { bpm }) };
+  const rest = movements.flatMap((m, j) => (j === i ? [] : [j === i + 1 ? { ...kept, ...m } : m]));
   const joined = withMovements(score, rest);
   return key ? unwrittenIn(joined, measure, after?.measure ?? score.measures) : joined;
 }

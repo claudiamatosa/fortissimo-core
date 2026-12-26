@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { type Help, toMusicXml } from './musicxml.ts';
+import { readMusicXml } from './readMusicXml.ts';
 import { SIXTEENTH as S } from './ticks.ts';
 import type { Score } from './types.ts';
 import { withViolin } from './violins.ts';
@@ -402,4 +404,29 @@ test('writes a slur from a grace note to its note, and reads it back', async () 
   ]);
   const back = readMusicXml(new TextEncoder().encode(xml).buffer as ArrayBuffer, 'song.musicxml').score;
   expect(back.notes.map((n) => n.graces)).toEqual(notes.map((n) => n.graces));
+});
+
+test('prints the speed of each movement when they have their own, and reads it back', () => {
+  const score = readMusicXml(new Uint8Array(readFileSync('fixtures/movements.musicxml')).buffer, 'm.musicxml').score;
+  const text = toMusicXml(score, 'Sonatina', 'Violin');
+  expect(text.match(/<per-minute>\d+/g)).toEqual(['<per-minute>132', '<per-minute>88']);
+  const again = readMusicXml(new TextEncoder().encode(text).buffer as ArrayBuffer, 'm.musicxml').score;
+  expect(again.movements?.map(({ bpm }) => bpm)).toEqual(score.movements?.map(({ bpm }) => bpm));
+  const same = { ...score, movements: score.movements!.map(({ bpm: _, ...rest }) => rest) };
+  expect(toMusicXml(same, 'Sonatina', 'Violin').match(/<per-minute>/g)).toHaveLength(1);
+});
+
+test('says who wrote the music and what rights there are, where the format asks for them', () => {
+  const about = { composer: 'Petzold & Bach', rights: 'From <1725>. Public domain' };
+  const xml = toMusicXml(score(THREE), 'Song', 'Violin', {}, about);
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const [work, identification, list] = doc.documentElement.children;
+  expect([work, identification, list].map(({ tagName }) => tagName)).toEqual(['work', 'identification', 'part-list']);
+  expect([...identification.children].map(({ tagName }) => tagName)).toEqual(['creator', 'rights']);
+  expect(identification.querySelector('creator[type="composer"]')!.textContent).toBe('Petzold & Bach');
+  expect(identification.querySelector('rights')!.textContent).toBe('From <1725>. Public domain');
+  expect(readMusicXml(new TextEncoder().encode(xml).buffer as ArrayBuffer, 'x.musicxml').composer).toBe(
+    'Petzold & Bach',
+  );
+  expect(toMusicXml(score(THREE), 'Song', 'Violin', {}, {})).not.toContain('identification');
 });

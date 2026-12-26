@@ -68,3 +68,14 @@ test('keeps movements in order, with titles cut to 80 characters', () => {
     { measure: 2, title: 'x'.repeat(80) },
   ]);
 });
+
+test('keeps the speeds of movements', () => {
+  const movements = [{ measure: 0 }, { measure: 1, title: 'II. Adagio', bpm: 60 }];
+  expect(readSheet({ ...mixedMeters(), movements }).movements).toEqual(movements);
+});
+
+test.each([19, 401, '60', null])('leaves out movements with a speed of %s, which cannot be played', (bpm) => {
+  expect(readSheet({ ...mixedMeters(), movements: [{ measure: 0 }, { measure: 1, bpm }] })).not.toHaveProperty(
+    'movements',
+  );
+});

@@ -3,9 +3,10 @@ import { zipSync } from 'fflate';
 import { describe, expect, test } from 'vitest';
 import { EngineError } from '../engine/types.ts';
 import { ATTRIBUTES, bytes, musicXml, mxl, note, odeToJoy } from '../test/musicXml.ts';
-import { barLength } from './bars.ts';
+import { barLength, barStart } from './bars.ts';
 import { endOf } from './items.ts';
 import { toMusicXml } from './musicxml.ts';
+import { playOrder } from './playOrder.ts';
 import { isSheetMusic, readMusicXml } from './readMusicXml.ts';
 import { fingerings } from './strings.ts';
 import { SIXTEENTH as S } from './ticks.ts';
@@ -97,6 +98,39 @@ test('counts 6/8 as three crotchets', () => {
   expect(score.meters).toEqual([{ measure: 0, beats: 6, beatType: 8 }]);
   expect(barLength(score.meters[0])).toBe(12 * S);
   expect(score.notes[1].start).toBe(12 * S);
+});
+
+describe('names of notes', () => {
+  const D_MINOR = ATTRIBUTES.replace('<fifths>0', '<fifths>-1');
+  const read = (measures: string[]) =>
+    readMusicXml(bytes(musicXml({ parts: [{ name: 'Violin', attributes: D_MINOR, measures }] })), 'a.musicxml').score;
+
+  test('are kept as written where the key would give another', () => {
+    const { notes } = read([note('C#5', 1) + note('Bb4', 1) + note('E#4', 1) + note('F4', 1)]);
+    expect(notes.map(({ midi, alter }) => [midi, alter])).toEqual([
+      [73, 1],
+      // As the key has them.
+      [70, undefined],
+      [65, 1],
+      [65, undefined],
+    ]);
+  });
+
+  test('are kept for grace notes too, and come back from an export', () => {
+    const grace =
+      '<note><grace/><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><voice>1</voice></note>';
+    const score = read([grace + note('D5', 3) + note('G#4', 1)]);
+    expect(score.notes[0].graces).toEqual([{ midi: 73, alter: 1 }]);
+    expect(score.notes[1]).toMatchObject({ midi: 68, alter: 1 });
+    const again = readMusicXml(bytes(toMusicXml(score, 'Test', 'Violin')), 'a.musicxml').score;
+    // An export also writes the fingers.
+    expect(again.notes).toMatchObject(score.notes);
+  });
+
+  test('follow the key where a sign is one the app has no sign for', () => {
+    const doubled = note('F#4', 4).replace('<alter>1', '<alter>2');
+    expect(read([doubled]).notes[0]).toEqual({ start: 0, length: 4 * 960, midi: 67 });
+  });
 });
 
 test('keeps ties, fingering, dynamics and articulations', () => {
@@ -240,6 +274,30 @@ test('keeps repeats, endings and the final bar line', () => {
     ),
   );
   expect(score.signs).toEqual({ 0: ['repeat-start'], 1: ['ending-1', 'repeat-end'], 2: ['ending-2', 'final-bar'] });
+});
+
+test('marks every measure of an ending that is longer than one', () => {
+  const ending = (location: string, number: number, type: string, more = '') =>
+    `<barline location="${location}"><ending number="${number}" type="${type}"/>${more}</barline>`;
+  const { score } = read(
+    violin(
+      note('C5', 4),
+      ending('left', 1, 'start') + note('D5', 4),
+      note('D5', 4),
+      note('D5', 4) + ending('right', 1, 'stop', '<repeat direction="backward"/>'),
+      ending('left', 2, 'start') + note('E5', 4),
+      note('E5', 4) + ending('right', 2, 'discontinue'),
+      note('F5', 4),
+    ),
+  );
+  expect(score.signs).toEqual({
+    1: ['ending-1'],
+    2: ['ending-1'],
+    3: ['ending-1', 'repeat-end'],
+    4: ['ending-2'],
+    5: ['ending-2'],
+  });
+  expect(playOrder(score)).toEqual([0, 1, 2, 3, 0, 4, 5, 6]);
 });
 
 test('uses the first part when no part is a violin, and finds the piano by its two staves', () => {
@@ -573,6 +631,43 @@ test('makes the backing from every part that isn’t the violin, where there is 
   expect(piano[2].start).toBeGreaterThan(0);
 });
 
+test('says which backing notes are for strings and winds, and leaves the piano as it is', () => {
+  const { piano } = readMusicXml(
+    bytes(
+      musicXml({
+        parts: [
+          { name: 'Violin', measures: [note('A5', 4)] },
+          { name: 'Viola', measures: [note('C4', 4)] },
+          { name: 'Oboe', measures: [note('D4', 4)] },
+          { name: 'Piano', measures: [note('E4', 4)] },
+        ],
+      }),
+    ),
+    'quartet.musicxml',
+  );
+  expect(piano.map((n) => n.instrument)).toEqual(['strings', 'winds', undefined]);
+  expect(piano[2]).not.toHaveProperty('instrument');
+});
+
+test('finds the instrument of a part without a name by the sound or the MIDI program', () => {
+  const xml = musicXml({
+    parts: [
+      { name: 'Violin', measures: [note('A5', 4)] },
+      { name: 'One', measures: [note('C4', 4)] },
+      { name: 'Two', measures: [note('D4', 4)] },
+    ],
+  })
+    .replace(
+      '<part-name>One</part-name>',
+      '<part-name>One</part-name><score-instrument id="a"><instrument-name>x</instrument-name><instrument-sound>strings.cello</instrument-sound></score-instrument>',
+    )
+    .replace(
+      '<part-name>Two</part-name>',
+      '<part-name>Two</part-name><midi-instrument id="b"><midi-program>72</midi-program></midi-instrument>',
+    );
+  expect(read(xml).piano.map((n) => n.instrument)).toEqual(['strings', 'winds']);
+});
+
 test('plays a part written in another key than the violin at the pitch it sounds', () => {
   // As a picture of a score gives it: a clarinet in B flat and an alto saxophone, with nothing that says so.
   const { piano } = readMusicXml(
@@ -729,8 +824,10 @@ describe('movements', () => {
     const found = readMusicXml(new Uint8Array(readFileSync('fixtures/movements.musicxml')).buffer, 'm.musicxml');
     expect(found.score.movements).toEqual([
       { measure: 0, title: 'I. Allegro' },
-      { measure: 4, title: 'II. Andante', key: expect.objectContaining({ fifths: 1, minor: false }) },
+      { measure: 4, title: 'II. Andante', key: expect.objectContaining({ fifths: 1, minor: false }), bpm: 88 },
     ]);
+    expect(found.score.bpm).toBe(132);
+    expect(found.tempos).toEqual([{ at: barStart(found.score, 4), bpm: 88 }]);
     expect(found.score.key.fifths).toBe(-1);
   });
 
@@ -745,6 +842,103 @@ describe('movements', () => {
 
   test('finds none in a piece with a double bar and a key change', () => {
     expect(movements(piece([bar, bar + double, key(-1) + bar, bar]))).toBeUndefined();
+  });
+
+  const repeated =
+    '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>';
+
+  test('finds none after a repeat that the same music follows', () => {
+    expect(movements(piece([bar, bar + repeated, bar, bar + repeated]))).toBeUndefined();
+  });
+
+  test('finds none between two endings, even where the speed or key changes', () => {
+    const second = '<barline location="left"><ending number="2" type="start"/></barline>';
+    expect(movements(piece([bar, bar + repeated, second + key(2) + bar, bar]))).toBeUndefined();
+  });
+
+  test('finds a movement after a repeat when it starts with a heading or a new key', () => {
+    const starts = (measures: string[]) => movements(piece(measures))?.map(({ measure }) => measure);
+    expect(starts([bar, bar + repeated, words('Adagio', 10) + bar, bar])).toEqual([0, 2]);
+    expect(starts([bar, bar + repeated, key(2) + bar, bar])).toEqual([0, 2]);
+  });
+
+  test.each([
+    ['a dance, in words of any size', 'Badinerie', 10],
+    ['a dance with a number', 'Passepied II', 10],
+    ['another name in large words', 'La Réjouissance de Claire', 18],
+  ])('finds a movement after a repeat under the name of %s', (_, name, size) => {
+    const suite = [bar, bar + repeated, words(name, size) + bar, bar + repeated];
+    expect(movements(piece(suite))?.map(({ measure, title }) => [measure, title])).toEqual([
+      [0, undefined],
+      [2, name],
+    ]);
+  });
+
+  test('names a movement after a final bar line, whatever it is called', () => {
+    expect(movements(piece([bar, bar + final, words('Badinerie') + bar, bar]))?.[1].title).toBe('Badinerie');
+  });
+
+  test.each([
+    ['Fine', 18],
+    ['D.C. al Fine', 18],
+    ['Chorus', 18],
+    ['Tutti', 18],
+    ['2nd time only', 18],
+    ['A', 18],
+    ['Sonatina', 18],
+    ['With feeling', 12],
+  ])('finds none after a repeat under “%s”', (text, size) => {
+    expect(movements(piece([bar, bar + repeated, words(text, size) + bar, bar]))).toBeUndefined();
+  });
+
+  test('takes the name of a dance in the middle of the music for a remark', () => {
+    expect(movements(piece([bar, bar, words('Badinerie', 18) + bar, bar]))).toBeUndefined();
+  });
+
+  test('finds a dance after a repeat on the pages of a PDF', () => {
+    const xml = piece([bar, bar + repeated, `<print new-system="yes"/>${bar}`, bar + repeated]);
+    const line = (measure: number, top: number) => ({ measure, top, bottom: top + 0.04, left: 0.1, right: 0.9 });
+    const layout = (text: string) => [
+      {
+        file: 1,
+        page: 1,
+        lines: [line(0, 0.2), line(2, 0.3)],
+        text: [{ text, left: 0.1, top: 0.27, width: 0.1, height: 0.01 }],
+      },
+    ];
+    const read = (text: string) => readMusicXml(bytes(xml), 'read.musicxml', layout(text)).score.movements;
+    expect(read('Badinerie')?.map(({ measure, title }) => [measure, title])).toEqual([
+      [0, undefined],
+      [2, 'Badinerie'],
+    ]);
+    expect(read('dolce')).toBeUndefined();
+  });
+
+  test('finds none after a pickup, though the next measure is number 1', () => {
+    const pickup = piece([note('A4', 1), bar, bar])
+      .replace('<measure number="1">', '<measure number="0" implicit="yes">')
+      .replace('<measure number="2">', '<measure number="1">');
+    expect(pickup).toContain('<measure number="1">');
+    expect(movements(pickup)).toBeUndefined();
+  });
+
+  test('starts a movement at the pickup where the numbers start again', () => {
+    const again = piece([bar, bar, note('A4', 1), bar])
+      .replace('<measure number="3">', '<measure number="0" implicit="yes">')
+      .replace('<measure number="4">', '<measure number="1">');
+    expect(movements(again)?.map(({ measure }) => measure)).toEqual([0, 2]);
+  });
+
+  test.each([
+    ['a final bar line', final],
+    ['a repeat', repeated],
+    ['a double bar line', double],
+  ])('leaves a short last bar with %s in the movement it closes', (_, line) => {
+    const short = piece([note('A4', 1), bar, bar, note('A4', 3) + line, bar, bar])
+      .replace('<measure number="4">', '<measure number="X1" implicit="yes">')
+      .replace('<measure number="5">', '<measure number="1">')
+      .replace('<measure number="6">', '<measure number="2">');
+    expect(movements(short)?.map(({ measure }) => measure)).toEqual([0, 4]);
   });
 
   test('names the first movement from the movement title only when there is a second', () => {

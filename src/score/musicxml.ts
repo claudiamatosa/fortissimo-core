@@ -3,6 +3,7 @@ import { endOf, isNote, itemsOf, split, VALUES } from './items.ts';
 import { keyAtTick } from './movements.ts';
 import { spell } from './spelling.ts';
 import { fingerings, type Place, STRINGS, usualString } from './strings.ts';
+import { bpmAt } from './tempo.ts';
 import { TICKS_PER_QUARTER } from './ticks.ts';
 import type { Finger, Jump, Mark, MeasureSign, Score, ScoreItem, Tuplet, ViolinString, WrittenNote } from './types.ts';
 import { withViolin } from './violins.ts';
@@ -60,18 +61,33 @@ interface Line {
   onLast: string;
 }
 
+/** Who wrote the music, and where it comes from. */
+interface About {
+  composer?: string;
+  rights?: string;
+}
+
 /** `names` are of the first violin and the second. A score with one violin has the first of them. */
-export function toMusicXml(score: Score, title: string, names: string | [string, string], help: Help = {}) {
+export function toMusicXml(
+  score: Score,
+  title: string,
+  names: string | [string, string],
+  help: Help = {},
+  { composer, rights }: About = {},
+) {
   const [first, second] = Array.isArray(names) ? names : [names, names];
   const parts = [{ name: first, measures: measuresXml(withViolin(score, 1), help, true) }];
   if (score.other) parts.push({ name: second, measures: measuresXml(withViolin(score, 2), help, false) });
   const list = parts
     .map(({ name }, i) => `<score-part id="P${i + 1}"><part-name>${escapeXml(name)}</part-name></score-part>`)
     .join('');
+  const identification =
+    (composer ? `<creator type="composer">${escapeXml(composer)}</creator>` : '') +
+    (rights ? `<rights>${escapeXml(rights)}</rights>` : '');
   const group = '<part-group type="start" number="1"><group-symbol>bracket</group-symbol>';
   return (
     '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0">' +
-    `<work><work-title>${escapeXml(title)}</work-title></work><part-list>` +
+    `<work><work-title>${escapeXml(title)}</work-title></work>${identification && `<identification>${identification}</identification>`}<part-list>` +
     (score.other
       ? `${group}<group-barline>yes</group-barline></part-group>${list}<part-group type="stop" number="1"/>`
       : list) +
@@ -136,10 +152,9 @@ function measuresXml(score: Score, { fingers = true, strings = true, letters = f
     `<attributes><divisions>${TICKS_PER_QUARTER}</divisions><key><fifths>${score.key.fifths}</fifths></key>` +
     `<time><beats>${score.meters[0].beats}</beats><beat-type>${score.meters[0].beatType}</beat-type></time>` +
     '<clef><sign>G</sign><line>2</line></clef></attributes>' +
-    (isTop
-      ? '<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit>' +
-        `<per-minute>${Math.round(score.bpm)}</per-minute></metronome></direction-type></direction>`
-      : '');
+    (isTop ? speedXml(bpmAt(score, 0)) : '');
+  // Each movement says its speed when they have speeds of their own.
+  const hasSpeeds = score.movements?.some(({ bpm }) => bpm);
 
   return bars
     .map((notes, i) => {
@@ -151,12 +166,17 @@ function measuresXml(score: Score, { fingers = true, strings = true, letters = f
       const changes = key || time ? `<attributes>${key}${time}</attributes>` : '';
       return (
         `<measure number="${i + 1}">${i > 0 && movement ? '<print new-system="yes"/>' : ''}${before.barline}` +
-        `${i === 0 ? attributes : changes}${movement?.title && isTop ? headingXml(movement.title, i) : ''}` +
+        `${i === 0 ? attributes : changes}${i > 0 && movement && isTop && hasSpeeds ? speedXml(bpmAt(score, i)) : ''}` +
+        `${movement?.title && isTop ? headingXml(movement.title, i) : ''}` +
         `${before.signs}${notes.join('')}${after}</measure>`
       );
     })
     .join('');
 }
+
+const speedXml = (bpm: number) =>
+  '<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit>' +
+  `<per-minute>${Math.round(bpm)}</per-minute></metronome></direction-type></direction>`;
 
 /** The title of a movement, above its first measure. The id tells it apart from other words. */
 const headingXml = (title: string, measure: number) =>
