@@ -92,3 +92,30 @@ test('fits any piece that fits at the speeds the file gives', () => {
   const timed = withSpeeds(start, marks);
   expect(lasts(timed.score, timed.tempos)).toBeLessThanOrEqual(LONGEST_SHEET);
 });
+
+test('keeps the speeds of the file where titles would make a piece too long at any share', () => {
+  // Ten minutes at 400, which a movement goes on in unless its title gives it another speed.
+  const start = withParts(1000, [{ measure: 0 }, { measure: 1, title: 'Grave' }]);
+  const marks = [{ at: 0, bpm: 400 }];
+  const timed = withSpeeds(start, marks);
+  expect(lasts(timed.score, timed.tempos)).toBeLessThanOrEqual(LONGEST_SHEET);
+  expect(timed).toEqual(asMarked(start, marks));
+});
+
+test('gives thousands of movements their speeds quickly', () => {
+  const measures = 3000;
+  const start = {
+    ...withParts(
+      measures,
+      Array.from({ length: measures }, (_, measure) => ({ measure, title: 'Grave' })),
+    ),
+    meters: Array.from({ length: measures }, (_, measure) => ({
+      measure,
+      beats: 1 + (measure % 2),
+      beatType: 4 as const,
+    })),
+  };
+  const started = performance.now();
+  withSpeeds(start, [{ at: 0, bpm: 400 }]);
+  expect(performance.now() - started).toBeLessThan(1500);
+});

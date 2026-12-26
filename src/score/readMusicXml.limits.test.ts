@@ -38,3 +38,29 @@ test('refuses more grace notes than a piece could have', () => {
   expect(readMusicXml(file(200), 'graces.musicxml').score.notes).toHaveLength(1);
   // The XML parser of the tests takes seconds for 20,000 notes on a busy computer.
 }, 60_000);
+
+test('counts how long music lasts by where speeds are, not by the order they are written in', () => {
+  const whole = '<note><pitch><step>C</step><octave>5</octave></pitch><duration>128</duration></note>';
+  const back = (duration: number) => `<backup><duration>${duration}</duration></backup>`;
+  // The slow last quarter of the first measure is written before the speed near the start.
+  const first = `<sound tempo="400"/>${whole}${back(1)}<sound tempo="20"/>${back(126)}<sound tempo="390"/>${back(1)}${whole}`;
+  const next = `<measure number="2"><sound tempo="390"/>${whole}</measure>`;
+  // 40 measures of 128 quarters at 390 a minute are more than ten minutes.
+  const xml = score(first)
+    .replace('<beats>4</beats><beat-type>4<', '<beats>32</beats><beat-type>1<')
+    .replace('</part>', `${next.repeat(39)}</part>`);
+  expect(() => readMusicXml(bytes(strToU8(xml)), 'long.musicxml')).toThrow(
+    expect.objectContaining({ reason: 'too-long' }),
+  );
+});
+
+test('gives the changes of speed in order', () => {
+  const back = '<backup><duration>2</duration></backup>';
+  const xml = score(
+    `<sound tempo="60"/>${note}<backup><duration>1</duration></backup><sound tempo="120"/>${back}<sound tempo="90"/>`,
+  );
+  expect(readMusicXml(bytes(strToU8(xml)), 'back.musicxml').tempos).toEqual([
+    { at: 960, bpm: 90 },
+    { at: 3 * 960, bpm: 120 },
+  ]);
+});

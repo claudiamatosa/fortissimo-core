@@ -698,7 +698,11 @@ function readPart(part: Element) {
     measures: count,
   };
   // The changes after the first speed, each a speed that can be played, and only where it really changes.
-  const marks = tempos.filter(({ bpm: speed }) => speed >= SLOWEST_BPM && speed <= 400).slice(0, MOST_TEMPOS);
+  // A file can go back within a measure, so they may be written out of order.
+  const marks = tempos
+    .filter(({ bpm: speed }) => speed >= SLOWEST_BPM && speed <= 400)
+    .sort((a, b) => a.at - b.at)
+    .slice(0, MOST_TEMPOS);
   const changes = marks
     .filter(({ at }) => at > 0)
     .filter(({ bpm: speed }, i, list) => speed !== (list[i - 1]?.bpm ?? score.bpm));

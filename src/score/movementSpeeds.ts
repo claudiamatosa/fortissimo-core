@@ -1,6 +1,6 @@
 import { LONGEST_SHEET } from '../audio/limits.ts';
-import { barStart, totalLength } from './bars.ts';
-import { bpmAt, speedInTitle, type TempoAt } from './tempo.ts';
+import { barStarts, totalLength } from './bars.ts';
+import { speedInTitle, type TempoAt } from './tempo.ts';
 import { TICKS_PER_QUARTER } from './ticks.ts';
 import type { Movement, Score } from './types.ts';
 
@@ -17,6 +17,27 @@ export function lasts(score: Score, tempos: TempoAt[]): number {
   );
 }
 
+/** The first bar of a movement, with the first speed marked in it. */
+interface FirstBar {
+  movement: Movement;
+  start: number;
+  end: number;
+  mark?: number;
+}
+
+/** The first bar of every movement, worked out once, as a file can have thousands of movements. */
+function firstBarsOf(score: Score, marks: TempoAt[]): FirstBar[] {
+  const starts = barStarts(score);
+  let next = 0;
+  return (score.movements ?? []).map((movement) => {
+    const start = starts[movement.measure];
+    const end = starts[movement.measure + 1] ?? totalLength(score);
+    while (next < marks.length && marks[next].at < start) next++;
+    const mark = marks[next]?.at < end ? marks[next].bpm : undefined;
+    return { movement, start, end, mark };
+  });
+}
+
 /**
  * Gives each movement its speed: the one marked in its first bar, or else what `unmarked` gives. A movement without
  * either goes on in the speed before it. `marks` are all the speeds in the file, in order.
@@ -24,44 +45,35 @@ export function lasts(score: Score, tempos: TempoAt[]): number {
 function speedsOf(
   score: Score,
   marks: TempoAt[],
+  bars: FirstBar[],
   unmarked: (movement: Movement) => number | undefined,
 ): { score: Score; tempos: TempoAt[] } {
-  const movements = score.movements ?? [];
-  const startOf = ({ measure }: Movement) => barStart(score, measure);
-  const speedOf = (movement: Movement): number | undefined => {
-    const end = barStart(score, movement.measure + 1);
-    const mark = marks.find(({ at }) => at >= startOf(movement) && at < end)?.bpm;
-    return mark ?? unmarked(movement);
-  };
-  const [first] = movements;
-  const isAtStart = first.measure === 0;
+  const timed = bars.map((bar) => ({ ...bar, speed: bar.mark ?? unmarked(bar.movement) }));
+  const [first] = timed;
+  const isAtStart = first.movement.measure === 0;
   // The first speed of the file is that of the first bars only if it comes before the next movement.
-  const next = isAtStart ? movements[1] : first;
-  const early = marks.find(({ at }) => !next || at < startOf(next))?.bpm;
-  const bpm = (isAtStart ? speedOf(first) : undefined) ?? early ?? DEFAULT_BPM;
+  const next = isAtStart ? timed[1] : first;
+  const early = marks.find(({ at }) => !next || at < next.start)?.bpm;
+  const bpm = (isAtStart ? first.speed : undefined) ?? early ?? DEFAULT_BPM;
   let before = bpm;
-  const timed = movements.map((movement) => {
-    const own = movement === first && isAtStart ? bpm : speedOf(movement);
-    if (!own || own === before) return movement;
-    before = own;
-    return { ...movement, bpm: own };
+  const movements = timed.map(({ movement, speed }) => {
+    if (!speed || speed === before) return movement;
+    before = speed;
+    return { ...movement, bpm: speed };
   });
-  const whole = { ...score, bpm, movements: timed };
   // A movement with a speed has it from its first note, instead of the marks in its first bar. Others stay.
-  const own = movements.filter((movement) => speedOf(movement) !== undefined);
-  const starts = own.map((movement) => ({ at: startOf(movement), bpm: bpmAt(whole, movement.measure) }));
-  const isInside = ({ at }: TempoAt) =>
-    !own.some((movement) => at >= startOf(movement) && at < barStart(score, movement.measure + 1));
-  const tempos = [...starts, ...marks.filter(isInside)]
+  const own = timed.flatMap(({ start, end, speed }) => (speed === undefined ? [] : [{ at: start, end, bpm: speed }]));
+  const isInside = ({ at }: TempoAt) => !own.some((bar) => at >= bar.at && at < bar.end);
+  const tempos = [...own.map(({ at, bpm: speed }) => ({ at, bpm: speed })), ...marks.filter(isInside)]
     .filter(({ at }) => at > 0)
     .sort((a, b) => a.at - b.at)
     .filter(({ bpm: speed }, i, all) => speed !== (all[i - 1]?.bpm ?? bpm));
-  return { score: whole, tempos };
+  return { score: { ...score, bpm, movements }, tempos };
 }
 
 /** The speeds as the file marks them, without what the titles ask for. */
 export const asMarked = (score: Score, marks: TempoAt[]) =>
-  score.movements?.length ? speedsOf(score, marks, () => undefined) : { score, tempos: [] };
+  score.movements?.length ? speedsOf(score, marks, firstBarsOf(score, marks), () => undefined) : { score, tempos: [] };
 
 /** How much faster each try is, when a piece is too long, and the fastest a movement gets that way. */
 const FASTER = 1.02;
@@ -73,14 +85,17 @@ const FASTEST = 240;
  */
 export function withSpeeds(score: Score, marks: TempoAt[]): { score: Score; tempos: TempoAt[] } {
   if (!score.movements?.length) return { score, tempos: [] };
+  const bars = firstBarsOf(score, marks);
   const at = (share: number) =>
-    speedsOf(score, marks, ({ title }) => Math.min(FASTEST, Math.round((speedInTitle(title) ?? DEFAULT_BPM) * share)));
+    speedsOf(score, marks, bars, ({ title }) =>
+      Math.min(FASTEST, Math.round((speedInTitle(title) ?? DEFAULT_BPM) * share)),
+    );
   let share = 1;
   let timed = at(share);
-  // At a share where no movement is slower than the usual speed, it is as long as the file says, which fits.
   while (lasts(timed.score, timed.tempos) > LONGEST_SHEET && share < 3) {
     share *= FASTER;
     timed = at(share);
   }
-  return timed;
+  // Very fast marks can make a piece fit that doesn't at the fastest speed given here: it keeps what the file says.
+  return lasts(timed.score, timed.tempos) > LONGEST_SHEET ? asMarked(score, marks) : timed;
 }
