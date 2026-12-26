@@ -315,7 +315,7 @@ export function readClues(part: Element, title?: string): MovementClues {
   clues.repeats = measures.flatMap((measure, i) =>
     isRepeated(measure) && measures[i + 1] && !measures[i + 1].querySelector(SECOND_ENDING) ? [i] : [],
   );
-  for (const i of clues.repeats) if (isNew.has(i + 1)) clues.endings[i] = 'final';
+  for (const i of clues.repeats) if (isNew.has(i + 1)) clues.endings[i] = 'repeat';
   const starts = new Set(printed);
   if (printed.size === 1) {
     for (const at of Object.keys(clues.endings)) starts.add(Number(at) + 1);

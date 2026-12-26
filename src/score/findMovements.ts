@@ -19,8 +19,8 @@ export interface LineStart {
 export interface MovementClues {
   measures: number;
   lineStarts: LineStart[];
-  /** How each measure ends, where it isn't a plain bar line. */
-  endings: Record<number, 'final' | 'double'>;
+  /** How each measure ends, where it isn't a plain bar line. A `repeat` is one that something new begins after. */
+  endings: Record<number, 'final' | 'double' | 'repeat'>;
   keyChanges: { measure: number; key: Key }[];
   timeChanges: number[];
   tempoChanges: number[];
@@ -51,7 +51,7 @@ const STARTERS = new Set(
 const MODIFIERS = new Set(
   (
     'ma non troppo assai molto con brio cantabile sostenuto spiritoso e ed poco più piu meno mosso risoluto giusto ' +
-    'grazioso espressivo dolce tempo primo di quasi un alla del della'
+    'grazioso espressivo dolce tempo primo di quasi un alla del della variazioni variations variationen'
   ).split(' '),
 );
 /** Dances and other pieces of a suite. They are titles of whole pieces too, so they only count after a closing bar line. */
@@ -109,6 +109,17 @@ export function isMovementName(text: string, size = 0): boolean {
   return size >= VERY_LARGE && /^\p{Lu}/u.test(tidy(text)) && /^\p{L}{2,}$/u.test(first) && !NOT_NAMES.has(first);
 }
 
+const ONE_VARIATION = new Set(['var', 'variation', 'variazione']);
+const isVariation = (heading = '') => wordsOf(heading).some((word) => ONE_VARIATION.has(word));
+/** The words of a movement made of a theme and variations, as in "Tema" or "Andante con variazioni". */
+const THEME = new Set(['tema', 'thema', 'theme', 'variations', 'variationen', 'variazioni']);
+const isTheme = (heading = '') => wordsOf(heading).some((word) => THEME.has(word));
+/** Such as "III. Rondo". A number alone may be that of a variation. */
+const isNumbered = (heading = '') => {
+  const words = wordsOf(heading);
+  return words.length > 1 && isNumeral(words[0]) && !isVariation(heading);
+};
+
 /** Whether two texts are the same but for capitals, spaces and punctuation. */
 export const sameText = (a: string, b: string) => {
   const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
@@ -119,8 +130,9 @@ const sameKey = (a?: Key, b?: Key) => a?.fifths === b?.fifths && a?.minor === b?
 /**
  * Where movements start, from what a file shows. A movement starts on a new line after a final bar line, where the bar
  * numbers start again, under a heading in a large font, with space above it or on an indented line, or after a double
- * bar line with a new key, time or tempo, or with a heading, when the line also stands out. Anything less certain is
- * not a split, and one movement is none.
+ * bar line with a new key, time or tempo, or with a heading, when the line also stands out. So does one after a repeat
+ * that something new follows, except among variations: each ends with a repeat, and they are one movement with the
+ * theme. Anything less certain is not a split, and one movement is none.
  */
 export function findMovements(clues: MovementClues): Movement[] {
   const { lineStarts, endings, measures, title } = clues;
@@ -134,14 +146,23 @@ export function findMovements(clues: MovementClues): Movement[] {
   const standsOut = (line: LineStart) =>
     Boolean(line.heading && titled(line) && ((line.headingSize ?? 0) >= LARGE || (line.gapAbove ?? 0) >= SPACE));
 
-  const starts = lineStarts.filter((line) => {
+  const isStart = (line: LineStart, isAmongVariations: boolean) => {
     if (line.measure <= 0 || line.measure >= measures) return false;
     const before = endings[line.measure - 1];
+    if (before === 'repeat' && (!isAmongVariations || isNumbered(titled(line)))) return true;
     if (before === 'final' || clues.numberRestarts.includes(line.measure) || standsOut(line)) return true;
     // Engravers indent the first line of a movement, and no other.
     if (line.indented && titled(line)) return true;
     const isApart = line.indented || (line.gapAbove ?? 0) >= SPACE;
     return before === 'double' && isApart && (changes.has(line.measure) || Boolean(titled(line)));
+  };
+  let isAmongVariations = false;
+  const starts = lineStarts.filter((line) => {
+    const isNew = isStart(line, isAmongVariations || isVariation(titled(line)));
+    // A theme or a variation begins them, and another movement ends them.
+    if (isTheme(titled(line)) || isVariation(titled(line))) isAmongVariations = true;
+    else if (isNew) isAmongVariations = false;
+    return isNew;
   });
   if (!starts.length) return [];
 

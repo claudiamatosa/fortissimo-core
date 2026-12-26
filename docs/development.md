@@ -20,10 +20,10 @@ npm run build      # compiles to dist
 
 ## Where the code came from
 
-The files were copied from `src/core` of the app at commit `06eb7f7cca450bbd9b7e1e545f7df8c376f8f003` of `main` (2026-12-20). The rules changed in the app up to commit `e291d528e173c2d44a0a3edbdad0d0149098d040` (2026-12-26) have been brought over since. Until the app imports the files from here, later changes there have to be brought over too. To see them, run this in the app:
+The files were copied from `src/core` of the app at commit `06eb7f7cca450bbd9b7e1e545f7df8c376f8f003` of `main` (2026-12-20). The rules changed in the app up to commit `5afbc1050c8d39fef1b6d13812b16774e35d82c8` (2026-12-26) have been brought over since. Until the app imports the files from here, later changes there have to be brought over too. To see them, run this in the app:
 
 ```sh
-git diff e291d52..main -- src/core/score src/core/sheet src/core/engine src/core/audio src/core/project/readDetails.ts src/core/project/sheetSong.ts
+git diff 5afbc10..main -- src/core/score src/core/sheet src/core/engine src/core/audio src/core/project/readDetails.ts src/core/project/sheetSong.ts
 ```
 
 What changed on the way:

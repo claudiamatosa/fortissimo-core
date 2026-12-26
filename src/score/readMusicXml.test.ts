@@ -874,6 +874,50 @@ describe('movements', () => {
     ]);
   });
 
+  test('keeps a theme and its variations in one movement where only repeats divide them', () => {
+    const suite = [
+      bar + final,
+      words('Tema. Andantino', 10) + bar + repeated,
+      words('2. Var. I.', 10) + bar + repeated,
+      // A variation in a minor key, and one with a speed of its own.
+      key(-2) + bar + repeated,
+      key(1) + words('Var. III. Adagio', 10) + bar + repeated,
+      words('Allegretto', 10) + bar + repeated,
+      bar + final,
+    ];
+    const titles = (measures: string[]) => movements(piece(measures))?.map(({ measure, title }) => [measure, title]);
+    expect(titles(suite)).toEqual([
+      [0, undefined],
+      [1, 'Tema. Andantino'],
+    ]);
+    // What comes next is a movement after a final bar line, or under a number of its own.
+    expect(titles([...suite, words('Menuetto', 10) + bar])?.at(-1)).toEqual([7, 'Menuetto']);
+    expect(titles([...suite.slice(0, 6), words('III. Rondo', 10) + bar])?.at(-1)).toEqual([6, 'III. Rondo']);
+  });
+
+  test.each(['Tema', 'Andante con variazioni'])(
+    'starts a movement at “%s” after a repeat, and none at the variations',
+    (theme) => {
+      const suite = [
+        words('Allegro', 10) + bar + repeated,
+        words(theme, 10) + bar + repeated,
+        words('Var. I', 10) + bar + repeated,
+        key(-2) + bar,
+      ];
+      expect(movements(piece(suite))?.map(({ title }) => title)).toEqual(['Allegro', theme]);
+    },
+  );
+
+  test('finds a movement after a repeat again, once the variations are over', () => {
+    const suite = [
+      words('Tema', 10) + bar + repeated,
+      words('Var. I', 10) + bar + final,
+      words('Menuetto', 10) + bar + repeated,
+      words('Allegro', 10) + bar,
+    ];
+    expect(movements(piece(suite))?.map(({ measure }) => measure)).toEqual([0, 2, 3]);
+  });
+
   test('names a movement after a final bar line, whatever it is called', () => {
     expect(movements(piece([bar, bar + final, words('Badinerie') + bar, bar]))?.[1].title).toBe('Badinerie');
   });

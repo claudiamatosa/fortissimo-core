@@ -87,7 +87,7 @@ export function headingsFromLayout(layout: PageLayout[], clues: MovementClues): 
         usualHeading ??
         // The size of these words says little, so only the names of dances count.
         (isRepeated || endings[before] ? headingOf(line, above, (text) => isMovementName(text)) : undefined);
-      if (heading && isRepeated) endings[before] = 'final';
+      if (heading && isRepeated) endings[before] = 'repeat';
       const known = starts.get(line.measure) ?? { measure: line.measure };
       const staff = line.bottom - line.top;
       const extra = i > 0 && gaps.length > 1 ? (line.top - lines[i - 1].bottom - usualGap) / staff : undefined;

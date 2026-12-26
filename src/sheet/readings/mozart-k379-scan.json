@@ -36,7 +36,8 @@
       { "measure": 308 },
       { "measure": 316 }
     ],
-    "endings": { "48": "double", "225": "double" },
+    "endings": { "48": "double", "191": "repeat", "225": "double", "257": "repeat", "273": "repeat" },
+    "repeats": [32, 104, 191, 199, 207, 233, 241, 249, 257, 265, 273, 281, 289, 297],
     "keyChanges": [
       { "measure": 0, "key": { "tonic": 7, "minor": false, "fifths": 1, "scale": [7, 9, 11, 0, 2, 4, 6] } },
       { "measure": 49, "key": { "tonic": 10, "minor": false, "fifths": -2, "scale": [10, 0, 2, 3, 5, 7, 9] } },
