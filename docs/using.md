@@ -16,6 +16,7 @@ Nothing here needs a browser or a server. Models, ONNX sessions and the XML pars
   - `edit.ts` has every change the editor can make, and keeps measures full.
   - `readScore.ts` checks a score that came from a file.
 - `sheet` finds titles, composers and headings in the words of a page.
+  - `limits.ts` has the most that is read at once, when to stop reading, and when a piece counts as hard to read.
   - `describe.ts` gives the title, composer and movements of music read from pages.
   - `annotate.ts` writes them into the MusicXML.
 - `engine` turns model output into music.
